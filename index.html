@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Human Use of Human Beings — Learning Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e1b2e;        /* blueprint navy */
+  --ink-2:#16263d;
+  --paper:#f4efe2;      /* warm instrument paper */
+  --paper-2:#ece4d1;
+  --signal:#e8a13a;     /* signal amber — the message in the noise */
+  --signal-deep:#c9821f;
+  --phosphor:#3ec98a;   /* live feedback green */
+  --rust:#b6512f;       /* warning / entropy */
+  --line:#2b3d57;
+  --line-soft:rgba(244,239,226,.16);
+  --txt:#10141c;
+  --txt-soft:#5c6678;
+  --paper-line:#d8cdb4;
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --body:'Newsreader',Georgia,serif;
+  --mono:'JetBrains Mono',monospace;
+  --shadow:0 18px 50px -20px rgba(8,16,28,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--ink);
+  color:var(--txt);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--signal);color:var(--ink)}
+
+/* ---------- App shell ---------- */
+#app{display:flex;min-height:100vh}
+
+/* ---------- Sidebar ---------- */
+#sidebar{
+  width:330px;flex-shrink:0;background:var(--ink);
+  border-right:1px solid var(--line);
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  display:flex;flex-direction:column;
+  z-index:40;
+}
+#sidebar::-webkit-scrollbar{width:8px}
+#sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.brand{padding:26px 24px 20px;border-bottom:1px solid var(--line)}
+.brand .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--signal);margin-bottom:12px}
+.brand h1{font-family:var(--display);color:var(--paper);font-size:20px;line-height:1.15;font-weight:600;letter-spacing:-.01em}
+.brand .sub{font-family:var(--mono);font-size:10.5px;color:var(--txt-soft);margin-top:10px;letter-spacing:.04em}
+
+.progress-wrap{padding:16px 24px;border-bottom:1px solid var(--line)}
+.progress-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-soft);margin-bottom:8px}
+.progress-track{height:5px;background:var(--ink-2);border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--phosphor),var(--signal));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+nav{flex:1;padding:10px 0 30px}
+.nav-section{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--txt-soft);padding:16px 24px 6px}
+.nav-item{
+  display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;
+  padding:11px 24px;color:rgba(244,239,226,.62);transition:.18s;position:relative;
+  border-left:3px solid transparent;font-family:var(--display);font-size:13.5px;
+}
+.nav-item:hover{background:var(--ink-2);color:var(--paper)}
+.nav-item.active{background:linear-gradient(90deg,rgba(232,161,58,.12),transparent);color:var(--paper);border-left-color:var(--signal)}
+.nav-num{font-family:var(--mono);font-size:11px;color:var(--signal);flex-shrink:0;width:22px;padding-top:1px}
+.nav-item.active .nav-num{color:var(--signal)}
+.nav-title{flex:1;line-height:1.3}
+.nav-check{flex-shrink:0;width:15px;height:15px;border:1.5px solid var(--line);border-radius:50%;margin-top:1px;display:grid;place-items:center;transition:.2s}
+.nav-check.done{background:var(--phosphor);border-color:var(--phosphor)}
+.nav-check.done::after{content:"";width:7px;height:4px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg) translateY(-1px)}
+
+.side-foot{padding:18px 24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--txt-soft);line-height:1.7}
+.side-foot button{color:var(--signal);text-decoration:underline;text-underline-offset:2px;font-family:var(--mono);font-size:10px;display:block;margin-top:8px}
+
+/* ---------- Main column ---------- */
+#main{flex:1;background:var(--paper);min-height:100vh;position:relative}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(244,239,226,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--paper-line);padding:0 clamp(20px,5vw,56px);height:56px;display:flex;align-items:center;justify-content:space-between}
+.topbar .crumb{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--txt-soft);text-transform:uppercase}
+.topbar .crumb b{color:var(--ink)}
+.menu-btn{display:none}
+.content{max-width:840px;margin:0 auto;padding:clamp(28px,5vw,60px) clamp(20px,5vw,56px) 120px}
+
+/* ---------- Hero (home) ---------- */
+.hero{position:relative;background:var(--ink);color:var(--paper);overflow:hidden;border-bottom:3px solid var(--signal)}
+.hero-inner{max-width:900px;margin:0 auto;padding:clamp(54px,8vw,110px) clamp(20px,5vw,56px) clamp(60px,8vw,90px);position:relative;z-index:2}
+.hero .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--signal);margin-bottom:24px}
+.hero h1{font-family:var(--display);font-size:clamp(36px,7vw,72px);line-height:.98;font-weight:700;letter-spacing:-.025em;margin-bottom:8px}
+.hero h1 .light{display:block;font-weight:400;color:rgba(244,239,226,.55);font-size:clamp(20px,3.4vw,34px);letter-spacing:.02em;margin-top:14px}
+.hero p.lede{font-size:clamp(16px,2vw,20px);max-width:620px;margin-top:30px;color:rgba(244,239,226,.82);line-height:1.55}
+.hero .byline{font-family:var(--mono);font-size:11.5px;color:var(--txt-soft);margin-top:26px;letter-spacing:.04em;line-height:1.8}
+.hero-cta{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{font-family:var(--display);font-weight:600;font-size:14px;padding:13px 26px;border-radius:2px;transition:.2s;letter-spacing:.01em;display:inline-flex;align-items:center;gap:9px}
+.btn-primary{background:var(--signal);color:var(--ink)}
+.btn-primary:hover{background:var(--paper);transform:translateY(-2px)}
+.btn-ghost{border:1px solid var(--line-soft);color:var(--paper)}
+.btn-ghost:hover{border-color:var(--signal);color:var(--signal)}
+
+/* feedback-loop signature graphic */
+.loop-bg{position:absolute;inset:0;z-index:1;opacity:.5;pointer-events:none}
+
+/* ---------- Home body ---------- */
+.home-body{max-width:900px;margin:0 auto;padding:clamp(40px,6vw,72px) clamp(20px,5vw,56px) 80px}
+.section-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--signal-deep);margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.section-eyebrow::before{content:"";width:30px;height:1px;background:var(--signal-deep)}
+.home-body h2{font-family:var(--display);font-size:clamp(24px,3.6vw,34px);font-weight:600;letter-spacing:-.015em;color:var(--ink);margin-bottom:18px;line-height:1.1}
+.home-body p{font-size:17px;color:#2a3240;margin-bottom:18px;max-width:680px}
+.three-hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:34px 0}
+.hook{background:var(--paper-2);border:1px solid var(--paper-line);border-top:3px solid var(--signal);padding:22px;border-radius:3px}
+.hook .h-num{font-family:var(--mono);font-size:11px;color:var(--signal-deep);letter-spacing:.1em}
+.hook h3{font-family:var(--display);font-size:17px;margin:8px 0 8px;color:var(--ink);font-weight:600}
+.hook p{font-size:14px;color:var(--txt-soft);margin:0}
+
+.module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:30px}
+.mod-card{background:var(--paper);border:1px solid var(--paper-line);border-radius:3px;padding:18px 20px;text-align:left;transition:.2s;position:relative;overflow:hidden}
+.mod-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--signal);transform:scaleY(0);transform-origin:top;transition:.25s}
+.mod-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--signal)}
+.mod-card:hover::before{transform:scaleY(1)}
+.mod-card .mc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mod-card .mc-num{font-family:var(--mono);font-size:12px;color:var(--signal-deep);letter-spacing:.08em}
+.mod-card .mc-min{font-family:var(--mono);font-size:10px;color:var(--txt-soft)}
+.mod-card h3{font-family:var(--display);font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.25;margin-bottom:6px}
+.mod-card .mc-ch{font-family:var(--mono);font-size:10.5px;color:var(--txt-soft)}
+.mod-card .mc-done{position:absolute;top:14px;right:16px;color:var(--phosphor);font-family:var(--mono);font-size:10px;display:none}
+.mod-card.done .mc-done{display:block}
+
+/* ---------- Module view ---------- */
+.mod-head{margin-bottom:8px}
+.mod-head .mh-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--signal-deep);display:flex;gap:14px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.mh-eyebrow .chip{background:var(--ink);color:var(--paper);padding:3px 9px;border-radius:2px;letter-spacing:.08em}
+.mod-head h1{font-family:var(--display);font-size:clamp(28px,4.6vw,44px);font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.04;margin-bottom:10px}
+.mod-meta{font-family:var(--mono);font-size:12px;color:var(--txt-soft);margin-bottom:30px;border-bottom:1px solid var(--paper-line);padding-bottom:24px}
+
+.block{margin:38px 0}
+.block-label{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--signal-deep);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.block-label .ico{width:22px;height:22px;flex-shrink:0}
+.block-label::after{content:"";flex:1;height:1px;background:var(--paper-line)}
+
+.prose p{font-size:17.5px;line-height:1.72;color:#222a36;margin-bottom:18px}
+.prose p:first-letter{}
+
+/* key ideas */
+.ki-list{display:flex;flex-direction:column;gap:0;border:1px solid var(--paper-line);border-radius:4px;overflow:hidden}
+.ki{padding:18px 22px;border-bottom:1px solid var(--paper-line);background:var(--paper);transition:.15s}
+.ki:last-child{border-bottom:none}
+.ki:hover{background:var(--paper-2)}
+.ki .ki-term{font-family:var(--display);font-weight:600;font-size:16px;color:var(--ink);margin-bottom:5px;display:flex;align-items:baseline;gap:10px}
+.ki .ki-term .dot{width:7px;height:7px;border-radius:50%;background:var(--signal);flex-shrink:0;position:relative;top:-1px}
+.ki .ki-def{font-size:15.5px;color:#3a4250;line-height:1.6}
+
+/* examples */
+.ex{background:var(--ink);color:var(--paper);border-radius:5px;padding:24px 26px;margin-bottom:16px;position:relative;overflow:hidden}
+.ex.gis{background:linear-gradient(135deg,#14233a,#1d3450);border:1px solid rgba(62,201,138,.3)}
+.ex .ex-tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ex.gis .ex-tag{color:var(--phosphor)}
+.ex h4{font-family:var(--display);font-size:18px;font-weight:600;margin-bottom:10px;color:var(--paper)}
+.ex p{font-size:15px;line-height:1.62;color:rgba(244,239,226,.84);margin:0}
+
+/* exercise */
+.exercise{background:var(--paper-2);border:1px dashed var(--signal-deep);border-radius:5px;padding:26px}
+.exercise h4{font-family:var(--display);font-size:19px;color:var(--ink);margin-bottom:6px;font-weight:600}
+.exercise .ex-sub{font-family:var(--mono);font-size:11px;color:var(--signal-deep);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}
+.exercise ol{list-style:none;counter-reset:step}
+.exercise li{counter-increment:step;position:relative;padding:0 0 16px 44px;font-size:15.5px;color:#2a3240;line-height:1.55}
+.exercise li:last-child{padding-bottom:0}
+.exercise li::before{content:counter(step);position:absolute;left:0;top:-2px;width:28px;height:28px;background:var(--ink);color:var(--signal);font-family:var(--mono);font-size:13px;font-weight:500;display:grid;place-items:center;border-radius:50%}
+.exercise li:not(:last-child)::after{content:"";position:absolute;left:13px;top:30px;bottom:6px;width:1.5px;background:var(--paper-line)}
+
+/* teach-back callout */
+.teach{display:flex;gap:16px;align-items:flex-start;background:rgba(62,201,138,.08);border-left:3px solid var(--phosphor);padding:20px 22px;border-radius:0 4px 4px 0;margin-top:16px}
+.teach .t-ico{flex-shrink:0;width:30px;height:30px;color:var(--phosphor)}
+.teach .t-body .t-label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#1e8a5a;margin-bottom:6px}
+.teach .t-body p{font-size:15px;color:#243b30;line-height:1.55;margin:0;font-style:italic}
+
+/* ---------- Quiz ---------- */
+.quiz-intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px}
+.quiz-score{font-family:var(--mono);font-size:12px;color:var(--txt-soft)}
+.quiz-score b{color:var(--signal-deep)}
+.q{border:1px solid var(--paper-line);border-radius:5px;margin-bottom:16px;overflow:hidden;background:var(--paper)}
+.q-head{padding:20px 22px 8px;display:flex;gap:12px}
+.q-n{font-family:var(--mono);font-size:13px;color:var(--signal-deep);flex-shrink:0}
+.q-text{font-family:var(--display);font-size:16.5px;font-weight:500;color:var(--ink);line-height:1.4}
+.opts{padding:8px 22px 18px;display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--paper-line);border-radius:4px;padding:13px 16px;font-size:15px;color:#2a3240;transition:.15s;display:flex;gap:12px;align-items:flex-start;line-height:1.45}
+.opt .opt-key{font-family:var(--mono);font-size:12px;color:var(--txt-soft);flex-shrink:0;width:18px;font-weight:500;padding-top:1px}
+.opt:hover:not(.locked){border-color:var(--signal);background:var(--paper-2)}
+.opt.correct{border-color:var(--phosphor);background:rgba(62,201,138,.12)}
+.opt.correct .opt-key{color:#1e8a5a}
+.opt.wrong{border-color:var(--rust);background:rgba(182,81,47,.1)}
+.opt.wrong .opt-key{color:var(--rust)}
+.opt.locked{cursor:default;opacity:.85}
+.opt.locked:not(.correct):not(.wrong){opacity:.5}
+.explain{background:var(--ink);color:var(--paper);padding:0 22px;max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease}
+.explain.show{max-height:320px;padding:18px 22px}
+.explain .e-label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:7px}
+.explain p{font-size:14.5px;line-height:1.6;color:rgba(244,239,226,.88);margin:0}
+
+.quiz-result{display:none;text-align:center;padding:34px;border:2px solid var(--signal);border-radius:6px;background:var(--paper-2);margin-top:8px}
+.quiz-result.show{display:block;animation:rise .5s ease}
+.quiz-result .big{font-family:var(--display);font-size:48px;font-weight:700;color:var(--ink)}
+.quiz-result .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--txt-soft);text-transform:uppercase;margin-top:4px}
+.quiz-result .msg{font-size:16px;color:#2a3240;margin-top:14px}
+
+/* ---------- Module footer nav ---------- */
+.mod-footer{display:flex;justify-content:space-between;gap:14px;margin-top:60px;padding-top:30px;border-top:1px solid var(--paper-line)}
+.fnav{flex:1;max-width:48%;border:1px solid var(--paper-line);border-radius:4px;padding:16px 20px;transition:.2s;text-align:left}
+.fnav:hover{border-color:var(--signal);background:var(--paper-2)}
+.fnav.next{text-align:right}
+.fnav .fn-dir{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--txt-soft)}
+.fnav .fn-title{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink);margin-top:5px;line-height:1.25}
+.fnav.disabled{opacity:.35;pointer-events:none}
+.mark-done{display:block;width:100%;margin-top:26px;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:600;font-size:15px;padding:16px;border-radius:3px;transition:.2s;letter-spacing:.01em}
+.mark-done:hover{background:var(--signal);color:var(--ink)}
+.mark-done.done{background:var(--phosphor);color:var(--ink)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fade{animation:fade .4s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+.scrim{display:none}
+@media(max-width:880px){
+  #sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .3s ease;box-shadow:var(--shadow)}
+  #sidebar.open{transform:none}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(8,14,24,.5);z-index:35}
+  .scrim.show{display:block}
+  .menu-btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+  .menu-btn svg{width:18px;height:18px}
+  .mod-footer{flex-direction:column}
+  .fnav{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="eyebrow">Cybernetics &amp; Society</div>
+      <h1>The Human Use of Human Beings</h1>
+      <div class="sub">A complete learning course · after Norbert Wiener, 1950</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Course progress</span><span id="progPct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      Self-paced · 14 modules · ~9 hours<br>
+      Progress saves in this browser session.
+      <button id="resetBtn">Reset progress</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div id="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Modules</button>
+      <div class="crumb" id="crumb">Home</div>
+      <div class="crumb" id="crumbRight"></div>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<script>
+// THE HUMAN USE OF HUMAN BEINGS — Training Course Content
+// All explanatory text is original educational material summarizing the ideas
+// of Norbert Wiener's "The Human Use of Human Beings" (1950 first edition).
+const COURSE = {
+  title: "The Human Use of Human Beings",
+  subtitle: "Cybernetics and Society — A Complete Learning Course",
+  source: "Based on Norbert Wiener, The Human Use of Human Beings: Cybernetics and Society (Houghton Mifflin, 1950, first edition, 12 chapters)",
+  audience: "New and intermediate college students, GIS and asset-management professionals, and future teachers of these ideas",
+  modules: [
+  {
+    id: "m0",
+    num: "00",
+    title: "Orientation: Wiener, Cybernetics, and Why This Book Matters",
+    chapter: "Course introduction (not a book chapter)",
+    minutes: 25,
+    overview: [
+      "Norbert Wiener (1894–1964) was a mathematician at MIT and a former child prodigy who earned his Harvard PhD at eighteen. During World War II he worked on the problem of automatically aiming anti-aircraft guns at fast, evasive airplanes — a problem of prediction, feedback, and communication between human operators and machines. Out of that work, and collaborations with physiologists like Arturo Rosenblueth, he created a new field he named cybernetics, from the Greek word kybernetes, meaning 'steersman' or 'pilot.' His 1948 book Cybernetics was dense with mathematics; friends urged him to write a version for everyone else. The Human Use of Human Beings (1950) is that book: cybernetics with the equations removed and the social consequences put front and center.",
+      "The book's central claim is that society can only be understood by studying its messages and its means of communication — and that in the future, messages between people and machines, machines and people, and machines and machines would play an ever-larger role. Written before the words 'software,' 'internet,' or 'artificial intelligence' existed, it predicted automated factories, anticipated debates about AI safety, and warned that the real danger of intelligent machines is not malice but our own tendency to use human beings as if they were machines — hence the title.",
+      "This course walks through all twelve chapters of the 1950 first edition. Each module gives you a plain-language overview, the key ideas to retain, real-world and GIS-specific examples, a hands-on exercise, and a quiz with explained answers. By the end you should be able to explain every major concept in the book, connect it to modern technology, and teach it to others."
+    ],
+    keyIdeas: [
+      { term: "Cybernetics", def: "The study of control and communication in animals and machines. Its core insight: living things and machines both steer themselves using messages and feedback, so one science can describe both." },
+      { term: "Why 1950 matters", def: "Wiener wrote at the dawn of the computer age — ENIAC was four years old. His predictions about automation, information economies, and machine learning were made before any of those things existed at scale, which is why the book is still studied." },
+      { term: "The title's meaning", def: "'The human use of human beings' is an ethical demand: people must be valued and employed as full human beings, never as cheap substitutes for machines or as cogs in an organization." },
+      { term: "Two editions", def: "The 1950 first edition (used here) has 12 chapters including the closing polemic 'Voices of Rigidity.' Wiener heavily revised the book in 1954 into a smoother 11-chapter second edition. The ideas are the same; the 1950 text is sharper-edged." },
+      { term: "Who should learn this", def: "Anyone who works with information systems. For GIS professionals especially: GIS, SCADA, sensor networks, and asset-management platforms like Cityworks are literally cybernetic systems — they sense the state of the world, communicate it, and steer decisions through feedback." }
+    ],
+    examples: [
+      { title: "The anti-aircraft predictor", body: "Wiener's wartime problem: a gunner must aim where the plane will be seconds from now. The solution combined statistical prediction of the pilot's behavior with feedback correction of the gun's aim — treating pilot, gunner, and machinery as one communication-and-control loop. This is the founding example of cybernetics: humans and machines analyzed as a single system." },
+      { title: "GIS spotlight: a water utility as a cybernetic loop", body: "A modern utility runs a loop Wiener would recognize instantly: sensors and meters measure flow and pressure (sensing), SCADA and GIS communicate that state (messaging), analysts and work-order systems decide on action (control), and crews change the physical network (actuation), which the sensors then measure again (feedback). This course will keep returning to this loop." }
+    ],
+    exercise: {
+      title: "Map your own feedback loop",
+      steps: [
+        "Pick one system you interact with at work or home (a thermostat, a work-order queue, a budget, your email inbox).",
+        "Draw four boxes in a circle labeled: SENSE → COMMUNICATE → DECIDE → ACT, with an arrow from ACT back to SENSE.",
+        "Write what fills each box for your chosen system, and identify where the loop is slow, noisy, or broken.",
+        "Keep this drawing — you will refine it in Modules 1 and 3."
+      ]
+    },
+    quiz: [
+      { q: "What does the word 'cybernetics' literally mean, and why did Wiener choose it?",
+        opts: ["'Computation,' because it studies computers", "'Steersman,' because the field studies how systems steer themselves via feedback", "'Network,' because it studies communication networks", "'Automation,' because it studies factory machines"],
+        a: 1,
+        why: "Kybernetes is Greek for steersman or pilot. Wiener chose it because steering — continuously correcting course based on observed error — is the essence of feedback control, the field's central concept. Computers and networks are applications, not the root meaning." },
+      { q: "What was the wartime engineering problem that led Wiener toward cybernetics?",
+        opts: ["Breaking the Enigma cipher", "Designing the atomic bomb", "Automatically aiming anti-aircraft guns at evasive aircraft", "Building radar transmitters"],
+        a: 2,
+        why: "The anti-aircraft fire-control problem forced Wiener to treat prediction, feedback, and the human operator as parts of one communication system — the template for all of cybernetics. Codebreaking was Turing's domain; Wiener declined nuclear weapons work." },
+      { q: "According to the book's core thesis, society can best be understood by studying its —",
+        opts: ["Economic classes", "Messages and communication facilities", "Laws and constitutions", "Military power"],
+        a: 1,
+        why: "Wiener states early in the book that the study of messages — including messages between people and machines — is the key to understanding society, and that communication and control will dominate the coming era." },
+      { q: "The phrase 'the human use of human beings' is best understood as —",
+        opts: ["A description of how managers should extract maximum productivity", "An argument that humans will soon be obsolete", "An ethical demand that people be employed as full human beings, not as machine substitutes", "A claim that machines should be given human rights"],
+        a: 2,
+        why: "Wiener's warning runs in the opposite direction from exploitation: the danger of the machine age is treating people as second-rate machines. Valuing humans for distinctly human capacities — judgment, flexibility, learning — is the book's moral center." },
+      { q: "Which statement about the editions of the book is correct?",
+        opts: ["There is only one edition, from 1954", "The 1950 first edition has 12 chapters; Wiener revised it into an 11-chapter second edition in 1954", "The 1950 edition added chapters to the 1954 edition", "The two editions are word-for-word identical"],
+        a: 1,
+        why: "This course follows the 1950 first edition, which ends with 'Voices of Rigidity.' The better-known 1954 revision reorganized and softened the text into 11 chapters. Knowing which edition you cite matters in research." }
+    ],
+    teach: "In one minute, explain to a colleague why a thermostat and a person reaching for a coffee cup are doing 'the same thing' in Wiener's sense. If you can make that click, you understand what cybernetics is."
+  },
+  {
+    id: "m1",
+    num: "01",
+    title: "What Is Cybernetics?",
+    chapter: "Chapter I",
+    minutes: 40,
+    overview: [
+      "Wiener opens by asking what actually distinguishes human beings from other animals, and answers: communication. Humans are the talking animal — the drive to exchange messages is so fundamental that even Helen Keller, deaf and blind, could not be cut off from language. From this he builds the book's framework: to live effectively is to live with adequate information, and the give-and-take of messages between an organism and its environment is the basic transaction of life.",
+      "Cybernetics, the theory of messages, treats control as a special case of communication: when you command a machine or a person, you are sending a message and — crucially — monitoring the response. That monitoring is feedback: using the actual performance of a system, rather than the expected performance, to adjust future action. A thermostat senses the real temperature; a person picking up a pencil continuously senses how far the hand still has to go. Both are governed by negative feedback, which corrects deviation from a goal.",
+      "The chapter also introduces the parallel that runs through the whole book: the modern automatic machine (the computer and its sensory and motor attachments) corresponds, organ for organ, to the animal nervous system — sense organs to input devices, effectors to output devices, the nervous system to the machine that decides. Wiener insists this is not a claim that humans are 'nothing but' machines; it is a claim that one science of communication and control covers both, and that this science is about to transform society. He closes with the book's twin purposes: to explain what the machines can do in formerly human domains, and to warn against the selfish exploitation of those powers."
+    ],
+    keyIdeas: [
+      { term: "Humans as communicating animals", def: "What sets humanity apart is not a soul or anatomy but an overwhelming impulse and capacity for rich, flexible communication — language. Society itself is woven out of messages." },
+      { term: "To live is to process information", def: "An organism keeps itself going by exchanging messages with its environment — sensing, interpreting, acting. Adequate, timely information is as vital as food and oxygen." },
+      { term: "Control = communication + feedback", def: "Giving an order is sending a message; effective control requires a return message reporting what actually happened. Command without feedback is blind." },
+      { term: "Negative feedback", def: "Correcting action by the margin of remaining error: thermostat, steering a car, reaching for an object. Negative feedback opposes deviation and creates stable, goal-seeking behavior." },
+      { term: "The machine–organism parallel", def: "Computing machines with sensors and effectors are structurally analogous to nervous systems with sense organs and muscles. The same message-and-feedback science describes both." },
+      { term: "The dual purpose of the book", def: "Explain the genuine new powers of communication machines — and warn against exploiting them in ways that degrade human beings." }
+    ],
+    examples: [
+      { title: "Cruise control and insulin pumps", body: "A car's cruise control senses actual speed, compares it to the set point, and adjusts the throttle by the difference — pure negative feedback. A closed-loop insulin pump does the same with blood glucose. Both are descendants of the governors and servomechanisms Wiener analyzed in 1950." },
+      { title: "GIS spotlight: command without feedback", body: "A supervisor dispatches a crew to repair a hydrant (the command message). If the work-order system never receives a completion status, GPS breadcrumb, or inspection result (the feedback message), the supervisor is controlling blind — exactly Wiener's point that control is meaningless without a return channel. Closing the work order with field-verified data closes the cybernetic loop; a stale 'open' status is a broken loop." }
+    ],
+    exercise: {
+      title: "Feedback audit",
+      steps: [
+        "Take the loop you drew in Module 0 and label each arrow with the actual message that travels along it (e.g., 'pressure reading, every 15 min, via SCADA').",
+        "For each message, note its delay (how old is the information when it arrives?) and its noise (how often is it wrong or missing?).",
+        "Identify one command in your system that currently has no feedback channel at all. Propose the cheapest possible return message that would close the loop.",
+        "Stretch goal: classify your loop's feedback as negative (error-correcting) or positive (deviation-amplifying)."
+      ]
+    },
+    quiz: [
+      { q: "For Wiener, the trait that most clearly distinguishes humans from other animals is —",
+        opts: ["Tool use", "An immortal soul", "The capacity and drive for language and communication", "Upright posture"],
+        a: 2,
+        why: "Wiener rejects definitions like 'featherless biped' and 'animal with a soul' as scientifically useless, and lands on humanity as the talking animal — the species whose communicative impulse survives even deafness and blindness combined." },
+      { q: "In cybernetic terms, what is feedback?",
+        opts: ["Any response from a customer", "Adjusting future action based on actual past performance rather than expected performance", "Amplifying a signal so it can travel farther", "Repeating a command until it is obeyed"],
+        a: 1,
+        why: "Feedback means the system's real output is measured and returned as input to correct subsequent behavior. The contrast with 'expected performance' is the heart of the definition — open-loop systems act on expectation; feedback systems act on reality." },
+      { q: "Why does Wiener treat control as a branch of communication?",
+        opts: ["Because orders are usually written down", "Because controlling anything means exchanging messages with it — a command out, a report of results back", "Because telephones were invented before computers", "Because communication is more profitable than control"],
+        a: 1,
+        why: "To control a machine or organization is to send it messages and receive messages about its response. Strip away the messages and there is no control left — which is why one theory covers both topics." },
+      { q: "A thermostat that turns heating on when the room is too cold and off when it is warm enough is an example of —",
+        opts: ["Positive feedback", "Negative feedback", "Open-loop control", "Random control"],
+        a: 1,
+        why: "It opposes deviation from the set point: too cold triggers warming, too warm triggers cooling-off. Opposing the error is what makes feedback 'negative' — the term describes the corrective direction, not a value judgment." },
+      { q: "Which best states the machine–organism parallel of Chapter I?",
+        opts: ["Humans are literally robots with no free will", "Machines will inevitably develop emotions", "Sense organs, nervous system, and muscles correspond functionally to a machine's inputs, processor, and outputs, so one science describes both", "Animals cannot use feedback; only machines can"],
+        a: 2,
+        why: "The parallel is functional and structural, not metaphysical: both kinds of system take in messages, process them, act, and correct via feedback. Wiener explicitly does not claim humans are 'mere' machines — he claims the same communication science applies." }
+    ],
+    teach: "Teach-back prompt: explain to a new technician why 'no status update' on a work order is not a neutral situation but a broken control loop. Use the words message, feedback, and control at least once each."
+  },
+  {
+    id: "m2",
+    num: "02",
+    title: "Progress and Entropy",
+    chapter: "Chapter II",
+    minutes: 45,
+    overview: [
+      "This is the book's physics chapter, and its most philosophical. Wiener starts from the revolution of Willard Gibbs: physics stopped describing one deterministic universe and began describing ensembles of possible universes with probabilities attached. In a probabilistic world, the second law of thermodynamics rules: in any closed system, entropy — disorder, randomness, the leveling-out of differences — tends to increase. Heat flows from hot to cold; organization decays; distinctions blur. Left alone, the universe runs downhill toward uniform lukewarm chaos.",
+      "But the second law speaks of closed systems and of overall tendencies. Locally and temporarily, there can be enclaves where order increases: living organisms are the great example. Life builds and maintains improbable, highly organized structure by importing energy and — Wiener's key addition — information. He defines the amount of information carried by a message in terms of how improbable, how surprising, the message is, and shows that information is mathematically the mirror image of entropy: information is negative entropy. Organisms and well-designed machines both fight the local battle against disorder by sensing, communicating, and correcting.",
+      "The chapter then turns this physics against the Victorian faith in automatic Progress. Wiener, writing in the shadow of two world wars and the atomic bomb, argues that nothing in nature guarantees improvement: progress is a local, effortful, temporary achievement, not a cosmic escalator. He examines Maxwell's demon — the imaginary being who sorts fast and slow molecules to defeat entropy — and notes that the demon must spend information (and therefore energy) to do its sorting, so even it cannot cheat the second law forever. The moral: order, knowledge, and civilization are achievements that must be continuously maintained by communication and control, against a universe that defaults to decay. Wiener also frankly criticizes the reckless exhaustion of natural resources and the arms race as entropy-accelerating behavior dressed up as progress."
+    ],
+    keyIdeas: [
+      { term: "Gibbs and the probabilistic universe", def: "Modern physics describes probabilities over many possible states, not one clockwork destiny. Chance is built into nature's foundations — which makes information (reduction of uncertainty) a physical quantity." },
+      { term: "Entropy", def: "A measure of disorder or randomness. The second law of thermodynamics: in a closed system, entropy tends to increase — differences level out, organization decays, usable energy degrades." },
+      { term: "Information as negative entropy", def: "A message carries information to the degree that it is improbable — that it rules out alternatives. Mathematically, information measures order the way entropy measures disorder; gaining information locally pushes against entropy." },
+      { term: "Life as a local enclave of order", def: "Organisms (and organizations, and machines under good control) temporarily build and maintain improbable structure by importing energy and information. They do not violate the second law; they pay for their order." },
+      { term: "Maxwell's demon", def: "A thought-experiment sorter of molecules that seems to reverse entropy for free. Wiener's resolution: the demon must acquire information about each molecule, and acquiring information has a physical cost, so the books always balance." },
+      { term: "The critique of automatic progress", def: "No law of nature guarantees that history improves. Progress is local, fragile, and bought with effort and information. Resource exhaustion and the arms race are entropy in progress's clothing." }
+    ],
+    examples: [
+      { title: "Why your headphones tangle and your code rots", body: "There are vastly more tangled states than untangled ones, more broken configurations than working ones — so random change drifts toward mess. Untangling, refactoring, and maintenance are literal entropy-fighting: spending energy and information to restore an improbable, orderly state." },
+      { title: "GIS spotlight: data entropy in an asset register", body: "An asset database decays by default: crews relocate valves without updating coordinates, attributes go stale, duplicate records accumulate. Each unrecorded field change raises the 'entropy' of the register — the gap between data and reality. Field verification, GPS capture, and QA workflows are the information imports that keep the enclave of order alive. A utility that stops feeding its GIS information watches it dissolve into noise within a few years." }
+    ],
+    exercise: {
+      title: "Find the entropy, price the information",
+      steps: [
+        "List three places in your work or life where order decays by default (e.g., shared drive folders, asset attributes, a backlog, a garage).",
+        "For each, write down the specific information flow that fights the decay (an audit, a sensor, an inspection, a cleanup ritual) and its cost in time or money.",
+        "For one of them, estimate what happens after 12 months if the information flow stops entirely.",
+        "Reflection: in Wiener's terms, why is 'set it and forget it' physically impossible for any database or organization?"
+      ]
+    },
+    quiz: [
+      { q: "What does the second law of thermodynamics say about closed systems?",
+        opts: ["Energy is created continuously", "Entropy (disorder) tends to increase over time", "Temperature differences grow sharper", "All systems become more organized"],
+        a: 1,
+        why: "In a closed system, the overall tendency is toward greater disorder: heat flows downhill, differences level out, organization decays. This statistical tendency is the backdrop against which Wiener defines life and information." },
+      { q: "How does Wiener define the amount of information in a message?",
+        opts: ["By its length in words", "By how expensive it was to send", "By how improbable or surprising it is — how much uncertainty it removes", "By the importance of its sender"],
+        a: 2,
+        why: "A message that tells you something you already knew carries no information; a highly improbable message carries a lot. This probabilistic definition is what links information mathematically to entropy as its opposite." },
+      { q: "Living organisms maintain their complex order. According to this chapter, they do it by —",
+        opts: ["Violating the second law of thermodynamics", "Being closed systems", "Importing energy and information to build local, temporary enclaves of decreasing entropy", "Pure luck"],
+        a: 2,
+        why: "Organisms are open systems: they pay for their improbable internal order with throughput of energy and information, while total entropy (organism plus environment) still rises. No law is violated — order is purchased, not free." },
+      { q: "What is the point of Maxwell's demon in Wiener's argument?",
+        opts: ["To prove entropy can be reversed for free", "To show that even an ideal sorter must spend information/energy to create order, so the second law holds", "To describe a real device built at MIT", "To argue that demons exist"],
+        a: 1,
+        why: "The demon seems to sort molecules and defeat entropy at no cost, but it can only sort what it can measure — and measurement (information acquisition) carries a physical cost that balances the books. Order always has a price." },
+      { q: "Wiener's verdict on the Victorian idea of inevitable Progress is that —",
+        opts: ["It is guaranteed by evolution", "It is guaranteed by technology", "It is a faith with no basis in physics: progress is local, effortful, and reversible", "It was proven by the world wars"],
+        a: 2,
+        why: "Nothing in a universe trending toward entropy guarantees improvement. Wiener — writing after two world wars, amid resource exhaustion and an arms race — insists that civilization is a maintained achievement, not a cosmic default." }
+    ],
+    teach: "Teach-back prompt: using only the example of a shared network drive (or an asset register), explain to a manager why data quality programs are not overhead but the thing that keeps the system existing. Work the phrase 'local enclave of order' into the explanation."
+  },
+  {
+    id: "m3",
+    num: "03",
+    title: "Rigidity and Learning: Two Patterns of Communicative Behavior",
+    chapter: "Chapter III",
+    minutes: 45,
+    overview: [
+      "Having defined feedback, Wiener now divides behavior into two grand patterns. The first is rigidity: behavior fixed in advance, running the same program regardless of results. His emblem is the ant. An ant colony is marvelously organized, but each ant is anatomically locked into its role — a creature whose physical form hardens at metamorphosis like a ship launched once and never refitted. Ant society achieves order through the rigid specialization of interchangeable units. The second pattern is learning: behavior that reorganizes itself based on the consequences of past behavior — feedback operating not just within one action (steering a hand to a cup) but across a lifetime (changing how you reach next time).",
+      "Humans are the supreme learning animal. Wiener grounds this in biology: humans are born absurdly immature and stay juvenile-flexible for an unusually long fraction of life — a phenomenon related to neoteny. Where the insect carries its instructions in its anatomy, the human carries an oversized, slow-maturing brain whose connections are written by experience. Human society, accordingly, can be organized around communication and learning rather than caste. Wiener's political punchline is direct: any attempt to organize human society on the ant's plan — fixed castes, fascist hierarchies, people assigned from birth to functions — is a betrayal of human nature, a refusal to use the one capacity that makes us human. This is the chapter that gives the book its title concept: using human beings humanly means using their capacity to learn, judge, and adapt.",
+      "The chapter also deepens the machine side: Wiener distinguishes simple feedback (the thermostat correcting one variable) from higher-order feedback in which a system changes its own method of responding — what we now call learning systems or adaptive control. He sketches how a machine could be built to improve its play at a game by evaluating outcomes, anticipating machine learning decades before the term. Homeostasis — the body's stabilization of temperature, blood chemistry, and pressure through layered feedback — serves as the biological model of how much internal regulation underlies any appearance of effortless stability."
+    ],
+    keyIdeas: [
+      { term: "Rigidity (the ant pattern)", def: "Behavior fixed in advance by anatomy or unchangeable programming; order achieved by specialized, interchangeable units. Efficient in stable conditions, helpless when conditions change." },
+      { term: "Learning (the human pattern)", def: "Feedback across time: outcomes of past behavior reorganize future behavior. Learning is feedback raised to a higher level — the system rewrites its own responses." },
+      { term: "Human neoteny and plasticity", def: "Humans are born unfinished and remain malleable far longer than other species. Our 'program' is written by experience into a flexible brain, not cast into our anatomy." },
+      { term: "The anti-fascist argument", def: "Organizing people like ants — castes, rigid hierarchies, humans as fixed-function parts — wastes the defining human capacity and is therefore both inefficient and degrading. This is the ethical core of the book." },
+      { term: "Homeostasis", def: "The body's maintenance of stable internal conditions (temperature, blood pressure, chemistry) through many layered negative-feedback loops — proof of how much continuous regulation stability requires." },
+      { term: "Higher-order feedback / learning machines", def: "Beyond correcting an action, a system can correct its policy for acting — adjusting its own behavior rules based on evaluated outcomes. Wiener sketches this in 1950; today we call it machine learning and adaptive control." }
+    ],
+    examples: [
+      { title: "Spam filters vs. printed checklists", body: "A laminated checklist is ant-pattern: superb while the world matches its assumptions, useless the day the process changes. A spam filter is learning-pattern: every message you mark as junk adjusts its future classifications. Neither is universally better — Wiener's point is to know which pattern a situation demands, and never to force humans into the rigid role when judgment is needed." },
+      { title: "GIS spotlight: static map books vs. adaptive maintenance", body: "Printed valve map books are rigidity: authoritative until the first main replacement, then quietly wrong. A live GIS fed by field edits is a learning system at the organizational level. Go one step further and you reach higher-order feedback: using work-order history to retrain the maintenance strategy itself — shifting from fixed-interval inspection to risk-based scheduling where pipe-break history continuously rewrites inspection priorities. That is Wiener's 'machine that improves its play,' implemented in an asset-management program."
+      }
+    ],
+    exercise: {
+      title: "Rigidity inventory",
+      steps: [
+        "List five rules or procedures in your work (or studies). Classify each as ant-pattern (fixed regardless of outcomes) or learning-pattern (revised by outcomes).",
+        "For one ant-pattern rule, find the feedback signal that could make it adaptive (e.g., failure history, complaint rates, sensor data) and sketch the revision loop: who reads the signal, how often, who may change the rule.",
+        "For one learning-pattern process, identify its failure mode: what happens if it learns from biased or noisy feedback?",
+        "Reflection: where in your organization are humans currently used as ant-pattern components — doing fixed lookups or transcription a machine could do — and what judgment work could they do instead?"
+      ]
+    },
+    quiz: [
+      { q: "Why does Wiener use the ant as his emblem of rigidity?",
+        opts: ["Ants are unintelligent individually but the colony learns rapidly", "The ant's anatomy and role are fixed at metamorphosis; colony order comes from rigid specialization, not individual adaptability", "Ants communicate more than humans", "Ant colonies have democratic structures"],
+        a: 1,
+        why: "The adult insect is, in Wiener's image, a finished and unmodifiable mechanism — its 'program' is its anatomy. The colony's impressive organization is built from interchangeable, fixed-function units, the opposite of a learning society." },
+      { q: "In this chapter, learning is best described as —",
+        opts: ["Memorizing information", "Feedback operating across time, in which past outcomes reorganize future behavior", "Faster reflexes", "Obedience to instruction"],
+        a: 1,
+        why: "Simple feedback corrects an ongoing action; learning is the higher form in which the consequences of completed behavior modify the behavior pattern itself. The system doesn't just correct its aim — it changes how it aims." },
+      { q: "What biological fact underlies humanity's exceptional capacity to learn?",
+        opts: ["Humans have the largest bodies among primates", "Humans mature unusually slowly and stay plastic for a large fraction of life, so experience writes the brain's connections", "Human instincts are stronger than animal instincts", "Humans have more chromosomes than insects"],
+        a: 1,
+        why: "Wiener stresses prolonged immaturity and lifelong flexibility (neoteny): the human program is written by experience into a slow-finishing brain, where the insect's program is frozen into its body." },
+      { q: "Wiener's argument against fascist or caste-based social organization is that it —",
+        opts: ["Is too expensive to administer", "Contradicts religious teaching", "Organizes humans on the ant's plan, discarding the learning capacity that defines them — degrading and inefficient at once", "Spreads too slowly"],
+        a: 2,
+        why: "The book's title concept appears here: using humans as fixed-function parts is an inhuman use of human beings. It is condemned both ethically (it degrades) and cybernetically (it wastes the species' actual comparative advantage — adaptability)." },
+      { q: "Homeostasis demonstrates that —",
+        opts: ["Healthy bodies need no regulation", "Stability is the absence of feedback", "Apparent stability is the product of many continuous negative-feedback loops", "Only machines use feedback"],
+        a: 2,
+        why: "Constant body temperature and blood chemistry look effortless but are maintained by layered, always-on corrective loops. Stability is an activity, not a default — the physiological twin of Module 2's lesson that order must be continuously paid for." }
+    ],
+    teach: "Teach-back prompt: explain to a department head the difference between a fixed inspection schedule and a risk-based one using the ant/human distinction. End by answering: 'when is the rigid version actually the right choice?' (Hint: when feedback data is absent or untrustworthy, or failure costs of mislearning are extreme.)"
+  }
+]};
+
+// close COURSE object
+
+// content part 2 — modules 4-8, appended to COURSE.modules at load time
+const MODULES_2 = [
+  {
+    id: "m4",
+    num: "04",
+    title: "The Mechanism of Language",
+    chapter: "Chapter IV",
+    minutes: 40,
+    overview: [
+      "Wiener now zooms into communication itself and dissects how a message survives the journey from sender to receiver. Every act of communication, human or mechanical, faces the same enemy: noise — the random corruption that the entropy-loving universe injects into any channel. A message is a pattern, an island of improbable order; noise is the second law eating at it in transit. The engineering and biological question is how patterns get through anyway.",
+      "His answer centers on coding and redundancy. To protect a message against noise, you build in redundancy — extra structure that lets the receiver detect and correct errors. Human language is lavishly redundant: you can mishear several sounds in a sentence and still reconstruct the meaning from context and grammar. Wiener analyzes language as a layered, multi-stage affair: in speech there is a semantic level (the meaning intended), a phonetic level (the sounds), and beyond the ear a neural level (the brain's processing). A message is recoded at each boundary — meaning into words, words into sounds, sounds into nerve impulses — and noise can strike at any stage, so error-protection must operate at every level.",
+      "Crucially, Wiener treats the human listener and a telephone line under the same theory. Whether the receiver is an eardrum or a microphone, a brain or a relay, the message is the same kind of thing — a structured, improbable pattern fighting noise — and the same mathematics of information governs it. This unification is what lets cybernetics span engineering and biology. The chapter closes by noting that meaning is not transmitted directly; only signals are. The receiver must already share enough code and context to reconstruct meaning from signal — a point that anticipates everything from data formats to the difficulty of communicating across cultures or with machines that lack our background."
+    ],
+    keyIdeas: [
+      { term: "Message as improbable pattern", def: "A message is an organized, low-entropy structure carrying information. Communication is the attempt to move that pattern intact across space or time." },
+      { term: "Noise", def: "Random corruption introduced by the channel — the second law's tax on every transmission. The central problem of communication is preserving the message against noise." },
+      { term: "Redundancy", def: "Deliberate extra structure that lets a receiver detect and correct errors. Natural language is highly redundant, which is why we understand each other despite mishearing." },
+      { term: "Coding and recoding", def: "A message is translated at each stage — meaning to words, words to sounds, sounds to nerve impulses (or to electrical signals on a wire). Each recoding is a point where noise can enter and where protection is needed." },
+      { term: "Levels of language", def: "Communication has distinguishable layers — semantic (meaning), phonetic/signal (the physical carrier), and neural/processing (interpretation). Analyzing them separately clarifies where breakdowns happen." },
+      { term: "Signals carry meaning only to a prepared receiver", def: "Channels transmit signals, not meaning. Meaning is reconstructed by a receiver who shares the code and context. No shared code, no communication — only noise." }
+    ],
+    examples: [
+      { title: "Why 'B as in Bravo' exists", body: "The NATO phonetic alphabet and error-correcting codes in QR codes and CDs are pure Wiener: add redundancy so the receiver can recover the message after noise. A QR code still scans with a coffee stain on it because roughly a third of it is redundant error-correction structure by design." },
+      { title: "GIS spotlight: coordinate systems as shared code", body: "A latitude/longitude pair is a signal that means nothing without a shared coordinate reference system — the code. Hand a field crew coordinates in the wrong datum (NAD27 vs NAD83) and the signal arrives intact but the meaning is corrupted: points land meters away. The metadata that pins the CRS is exactly Wiener's 'shared code' that lets a receiver reconstruct meaning. Likewise, attribute domains and data dictionaries are the redundancy that lets a GIS detect a nonsensical entry rather than silently accepting noise." }
+    ],
+    exercise: {
+      title: "Trace a message through the layers",
+      steps: [
+        "Choose a real message that matters in your work (a dispatch instruction, a sensor reading, a map handoff).",
+        "Write out its journey as a chain of recodings: e.g., decision in supervisor's head → text in work-order system → radio voice → crew's understanding → action.",
+        "At each arrow, name the noise that could corrupt it and the redundancy that protects it (read-backs, confirmations, validation rules, metadata).",
+        "Find the weakest link — the recoding with the least error protection — and propose one redundancy to add."
+      ]
+    },
+    quiz: [
+      { q: "In communication theory, 'noise' refers to —",
+        opts: ["Loud background sound only", "Random corruption introduced by the channel that degrades the message", "The sender talking too much", "Encrypted content"],
+        a: 1,
+        why: "Noise is any random distortion the channel adds — static on a line, smudges on a code, mishearing. It is the second law's interference with the message, and defeating it is communication's central problem." },
+      { q: "What is the purpose of redundancy in a message?",
+        opts: ["To make messages longer for no reason", "To let the receiver detect and correct errors caused by noise", "To encrypt the message", "To compress the message"],
+        a: 1,
+        why: "Redundancy adds structure beyond the bare minimum so that even a partly corrupted message can be reconstructed. Natural language's heavy redundancy is why you understand a sentence with several sounds garbled." },
+      { q: "Wiener analyzes language as having multiple levels. Which set reflects his analysis?",
+        opts: ["Loud, medium, and quiet", "Semantic (meaning), signal/phonetic (physical carrier), and neural (processing/interpretation)", "Past, present, and future tense", "English, French, and German"],
+        a: 1,
+        why: "He separates the meaning intended, the physical signal that carries it, and the processing that interprets it. Treating these as distinct layers shows that noise and error-correction operate at each boundary independently." },
+      { q: "Why can the same theory describe a human ear and a telephone line?",
+        opts: ["Because ears contain tiny telephones", "Because both handle messages — structured improbable patterns fighting noise — governed by the same information mathematics", "Because Bell invented both", "Because they are the same size"],
+        a: 1,
+        why: "Cybernetics' unifying move: receiver biology and receiver engineering process the same kind of object (an information-bearing pattern) under the same probabilistic laws, so one theory spans both." },
+      { q: "'A channel transmits signals, not meaning.' What practical consequence follows?",
+        opts: ["Meaning is impossible to communicate", "The receiver must already share the code and context to reconstruct meaning from the signal", "Signals are useless", "Only spoken language carries meaning"],
+        a: 1,
+        why: "Because the wire carries only signals, communication succeeds only when sender and receiver share enough code and background to rebuild meaning. Without shared code, an intact signal still delivers no meaning — the foundation of why metadata and data standards matter." }
+    ],
+    teach: "Teach-back prompt: explain to a junior analyst why a CSV of coordinates with no stated coordinate system is 'noise with extra steps.' Use signal, code, and meaning in your answer."
+  },
+  {
+    id: "m5",
+    num: "05",
+    title: "The History of Language",
+    chapter: "Chapter V",
+    minutes: 35,
+    overview: [
+      "Here Wiener widens the lens from how a single message works to how whole languages live, change, and die. Language is not a fixed code handed down unchanged; it is a living system constantly remade by its community of speakers. He treats a language as itself a kind of homeostatic, self-organizing system: it maintains enough stability to keep communication possible while continuously absorbing change. The pressures that reshape it are the same information-theoretic pressures from the previous chapter — the need to stay understandable (which resists change) balanced against drift, borrowing, and the constant churn of use (which drives change).",
+      "Wiener is sharply critical of linguistic rigidity — the impulse to freeze a language by decree, to enforce 'correct' usage as fixed law. His historical case study is Latin: an attempt to preserve classical Latin as an unchanging standard helped strangle it as a living tongue, even as its uncontrollable children — French, Spanish, Italian — flourished precisely because they kept changing. The lesson rhymes with Chapter III's ant-versus-learner theme: a communication system, like a society, dies when it is forced into rigidity and thrives when it can learn and adapt. He also examines how three parties — speaker, listener, and the language itself as an evolving shared institution — interact, and how meaning is stabilized not by any individual but by the whole community's ongoing usage.",
+      "There is a deeper cybernetic claim underneath: the persistence of a language across generations is the persistence of a pattern, not of any physical substance. The Latin of Cicero survives as a pattern of relationships even though every speaker is long dead — a foreshadowing of the next chapter's radical idea that identity itself is pattern, not matter. Language is the first great example of an organized pattern that outlives all its carriers by being continuously re-transmitted."
+    ],
+    keyIdeas: [
+      { term: "Language as a living system", def: "A language is not a frozen code but a self-maintaining, evolving institution, kept stable enough to function while constantly changing through use." },
+      { term: "Stability vs. change", def: "Two opposing pressures shape every language: the need to remain mutually understandable (conservative) and the churn of usage, borrowing, and drift (innovative). Health is the balance, not the suppression of change." },
+      { term: "The danger of linguistic rigidity", def: "Trying to freeze a language by decree — enforcing fixed 'correctness' — can kill it as a living tongue. Latin is Wiener's cautionary tale." },
+      { term: "Meaning is stabilized by the community", def: "No individual fixes what words mean; the whole community's ongoing usage maintains meaning, like a homeostatic system distributed across millions of speakers." },
+      { term: "Persistence of pattern over matter", def: "A language survives as a pattern of relationships re-transmitted across generations, long after every original speaker is gone — setting up the next chapter's claim that identity is pattern." }
+    ],
+    examples: [
+      { title: "Slang, emoji, and living standards", body: "Languages that absorb new words (internet, googling, emoji) stay vital; institutions that try to legislate a frozen 'pure' form fight a losing battle against their own speakers. The same tension appears in any standard that must serve a changing community." },
+      { title: "GIS spotlight: data standards as living languages", body: "A schema or data standard (think a municipal asset taxonomy, or an industry model like a utility network schema) is a shared language. Freeze it too hard and field reality outruns it — crews invent off-book codes and shadow spreadsheets, fragmenting the 'language.' Let it evolve with no governance and every department drifts into a private dialect, so cross-department queries return noise. A healthy data standard, like a healthy language, has a governance process that balances stability against managed change: versioning, domains that can be extended, a steward who curates community usage. Wiener's Latin is the cautionary tale for any over-rigid standards committee." }
+    ],
+    exercise: {
+      title: "Diagnose a standard's health",
+      steps: [
+        "Pick a standard, vocabulary, or schema you rely on (a data dictionary, asset codes, a style guide, a glossary).",
+        "Rate it on two axes from 1–5: stability (do people understand it consistently?) and adaptability (can it absorb new needs without breaking?).",
+        "Identify whether its bigger risk is rigidity (people route around it) or chaos (everyone has a private version).",
+        "Propose one governance change — versioning, an extension mechanism, a steward, a deprecation path — that moves it toward Wiener's healthy balance."
+      ]
+    },
+    quiz: [
+      { q: "Wiener views a language primarily as —",
+        opts: ["A fixed code that should never change", "A living, self-maintaining system that stays stable enough to function while continuously evolving", "A government property", "A purely individual creation"],
+        a: 1,
+        why: "Language is homeostatic and adaptive at once: stable enough to communicate, fluid enough to absorb change. Both properties are essential, and suppressing change is treated as a disease, not a cure." },
+      { q: "What does Wiener use the history of Latin to illustrate?",
+        opts: ["That dead languages are superior", "That trying to freeze a language as a fixed standard can kill it as a living tongue while its evolving offshoots thrive", "That Latin was poorly designed", "That language change is always bad"],
+        a: 1,
+        why: "Enforced classical 'purity' helped end Latin as a living language, while French, Spanish, and Italian flourished by continuing to change. Rigidity kills; adaptability survives — the Chapter III theme applied to language." },
+      { q: "Who or what stabilizes the meanings of words, in this account?",
+        opts: ["A dictionary publisher", "An individual genius", "The whole community of speakers through ongoing usage", "The government"],
+        a: 2,
+        why: "Meaning is maintained collectively and continuously, like a distributed homeostatic system — no single authority fixes it. This is why standards bodies that ignore actual community usage tend to fail." },
+      { q: "The persistence of a language across centuries shows that —",
+        opts: ["Words are physical objects", "A pattern of relationships can survive by being re-transmitted, even after all original speakers are gone", "Languages never really change", "Only written languages persist"],
+        a: 1,
+        why: "What endures is the pattern, not any physical substance or original speaker. This sets up the next chapter's striking claim that personal identity, too, is fundamentally a persisting pattern rather than persisting matter." },
+      { q: "Applied to a data standard or schema, Wiener's lesson is that health requires —",
+        opts: ["Locking the schema permanently to guarantee consistency", "Letting every team define its own version freely", "Balancing stability with a governed process for managed change", "Abandoning standards entirely"],
+        a: 2,
+        why: "Like a living language, a standard must remain consistent enough to enable shared queries yet evolve enough to track reality — achieved through versioning, extensibility, and stewardship, not through freezing or anarchy." }
+    ],
+    teach: "Teach-back prompt: convince a standards committee that refusing all changes to the asset taxonomy for five years is a risk, not a safeguard. Use the fate of Latin as your analogy."
+  },
+  {
+    id: "m6",
+    num: "06",
+    title: "The Individual as the Word",
+    chapter: "Chapter VI",
+    minutes: 45,
+    overview: [
+      "This short chapter contains one of the most startling ideas in twentieth-century thought. Wiener asks: what is the identity of a living individual? It cannot be the specific matter we are made of — the atoms in your body are continuously replaced through metabolism; you are not made of the same material you were made of years ago. What persists, then, is not the stuff but the pattern: the organized form, the continuity of process and information, that the flowing matter momentarily embodies. We are, Wiener says, not enduring substance but enduring pattern — patterns that perpetuate themselves, eddies in a river of matter and energy rather than the water itself.",
+      "From this he draws a genuinely radical conclusion that he states almost casually and that became foundational to information science and science fiction alike: because the individual is a pattern of information rather than a fixed lump of matter, there is no clear theoretical barrier to the idea that the pattern — the message that is a person — could in principle be transmitted, the way any other message can be coded and sent over a channel. He treats this as a logical consequence of the information view of life, not as a practical proposal. The point is conceptual: identity is a kind of message, and messages are the sort of thing that can be communicated, copied, and reconstructed.",
+      "The chapter ties the book's threads together. The 'word' in the title is the message, the information-pattern. To say the individual is the word is to say a person is, at bottom, an organized, self-maintaining pattern of communication — the same kind of entity as a language (Chapter V) or any message (Chapter IV), just vastly more complex and self-sustaining. This reframing has enormous ethical weight, which the rest of the book develops: if a person is a precious, improbable, hard-won pattern of information fighting entropy, then degrading people, wasting their capacities, or treating them as interchangeable parts is a kind of destruction of irreplaceable information — the deepest meaning of the book's title."
+    ],
+    keyIdeas: [
+      { term: "Identity as pattern, not matter", def: "Your material substance is continuously replaced; what persists is the organized pattern and continuity of process. We are enduring form, not enduring stuff." },
+      { term: "The eddy metaphor", def: "A living individual is like a whirlpool in a stream — a stable pattern through which matter and energy constantly flow, never the same water twice, yet recognizably the same eddy." },
+      { term: "The individual as a message", def: "Because a person is fundamentally an information-pattern, identity is the same kind of thing as any message — organized, improbable, and in principle communicable." },
+      { term: "Transmission in principle", def: "Wiener argues there is no theoretical barrier to transmitting the pattern that is a person, as one transmits any message. He means it as a logical consequence of the information view, not a practical engineering plan." },
+      { term: "The ethical payoff", def: "If a person is a precious, improbable pattern of information, then wasting or degrading human capacities destroys irreplaceable order — the deepest grounding of 'the human use of human beings.'" }
+    ],
+    examples: [
+      { title: "The ship, the candle flame, the river", body: "A candle flame keeps its shape while its material burns away and is replaced; a wave crosses the ocean while the water stays put; the river is 'the same' river though never the same water. Each is a pattern persisting through changing matter — Wiener's model of what a self is." },
+      { title: "GIS spotlight: a digital twin is a transmitted pattern", body: "A digital twin of a pump station is exactly Wiener's idea in miniature: the physical asset's identity-relevant pattern — geometry, connections, condition, behavior — is abstracted into information and transmitted to a model elsewhere, where it can be analyzed, copied, and reconstructed. The twin proves the asset's 'identity' for engineering purposes is its information-pattern, not its specific steel. Backups and migrations make the same point: an asset register survives a server replacement because what matters is the pattern of data, faithfully re-transmitted, not the physical disk. Wiener would say your database, like a person, is a pattern that persists by being continuously re-embodied." }
+    ],
+    exercise: {
+      title: "Pattern vs. substance",
+      steps: [
+        "Name three things you consider to have a continuous identity over time (yourself, a company, a city, a database).",
+        "For each, identify what physical substance has been replaced over the years and what pattern has persisted.",
+        "Pick one and describe what would actually destroy its identity — is it loss of matter, or loss/corruption of the pattern?",
+        "Reflection: in what sense is restoring a system from a faithful backup 'the same' system? What would Wiener say, and where might you disagree?"
+      ]
+    },
+    quiz: [
+      { q: "According to Wiener, the continuous identity of a living individual consists in —",
+        opts: ["The specific atoms of matter that compose the body", "The persisting organized pattern and continuity of process, through which matter flows", "The person's name and legal documents", "The unchanging chemistry of the cells"],
+        a: 1,
+        why: "Bodily matter is continuously replaced through metabolism, so identity cannot be the matter. What persists is the pattern — the organized, self-maintaining form. Identity is form, not substance." },
+      { q: "The eddy or whirlpool metaphor is meant to convey that a person is —",
+        opts: ["Chaotic and unpredictable", "A stable pattern through which matter and energy constantly flow", "Trapped and unable to change", "Made mostly of water"],
+        a: 1,
+        why: "Like a whirlpool that keeps its shape while the water rushes through and onward, a person maintains a recognizable pattern even though the underlying material is always being exchanged." },
+      { q: "Why does Wiener say the individual 'is the word' (the message)?",
+        opts: ["Because people talk a lot", "Because a person is fundamentally an organized information-pattern — the same kind of entity as any message", "Because names are important", "Because language created humanity"],
+        a: 1,
+        why: "Having defined messages and languages as persisting information-patterns, Wiener extends the idea to persons: a self is a complex, self-maintaining message. This unifies the book's view of organisms, languages, and messages." },
+      { q: "Wiener's claim that a person could in principle be transmitted like a message is best understood as —",
+        opts: ["A practical invention he built", "A logical consequence of viewing identity as an information-pattern, offered conceptually rather than as engineering", "A religious doctrine", "A prediction that this happened in the 1950s"],
+        a: 1,
+        why: "He treats teleportation-of-pattern as a theoretical implication: if identity is information and information is transmissible, no clean barrier forbids it in principle. He is making a conceptual point, not announcing a device." },
+      { q: "The ethical significance of 'the individual as the word' is that —",
+        opts: ["Humans are worthless because they are just patterns", "Because a person is a precious, improbable, irreplaceable information-pattern, degrading or wasting human capacity destroys irreplaceable order", "Patterns can be freely copied so individuals don't matter", "Only words have value"],
+        a: 1,
+        why: "Far from cheapening persons, the information view raises the stakes: each human is a hard-won enclave of order fighting entropy. Treating people as interchangeable, fixed-function parts destroys irreplaceable information — the moral root of the book's title." }
+    ],
+    teach: "Teach-back prompt: use a digital twin or a database backup to explain to a non-technical friend why 'you are a pattern, not your atoms' is not mystical but ordinary engineering reasoning. Then state the ethical conclusion Wiener draws from it."
+  },
+  {
+    id: "m7",
+    num: "07",
+    title: "Law and Communication",
+    chapter: "Chapter VII",
+    minutes: 35,
+    overview: [
+      "Wiener now applies cybernetics to a human institution: the law. His thesis is that law is fundamentally a problem of communication and control — society's attempt to steer the conduct of its members through a system of messages (statutes, contracts, judgments) and feedback (enforcement, appeals, precedent). Justice, in this framing, is a kind of homeostasis for society: a stabilizing feedback system that keeps conduct within acceptable bounds. And like any communication system, law is plagued by the problems of the earlier chapters — above all, noise and ambiguity.",
+      "His central practical concern is consistency and clarity. For law to function as reliable control, its messages must mean the same thing regardless of who interprets them. Wiener uses the ideal of interchangeable judges: if replacing Judge A with Judge B materially changes how a statute is read, then the legal 'signal' is being corrupted by noise at the receiver, and citizens cannot know what the rules actually are. Ambiguity in law is not a minor inconvenience; it is communication breakdown that opens a 'no-man's-land' where the unscrupulous exploit the gaps between possible interpretations. Predictability is to law what error-correction is to a channel: it is what lets the system actually control behavior rather than merely emit signals into noise.",
+      "Wiener treats contracts the same way — as messages whose terms must be interpretable consistently by both parties and by any court, or else they fail as instruments of coordination. The deeper point connects to the whole book: law is one more communication-and-control system, subject to the same laws of information as a telephone line or a nervous system, and it succeeds or fails on the same terms — clarity of code, robustness against noise, and reliable feedback. Where law becomes ambiguous, inconsistent, or unpredictable, it stops steering society and starts generating disorder, the social analogue of entropy."
+    ],
+    keyIdeas: [
+      { term: "Law as communication and control", def: "Law is society steering conduct through messages (statutes, rulings, contracts) and feedback (enforcement, appeal, precedent). It is a cybernetic system, analyzable like any other." },
+      { term: "Justice as social homeostasis", def: "A working legal system is a stabilizing feedback loop that keeps behavior within bounds, the social equivalent of the body maintaining constant temperature." },
+      { term: "Consistency / interchangeable judges", def: "Legal messages must be interpreted the same way regardless of who reads them. If swapping judges changes the meaning of the law, the channel is corrupting the signal." },
+      { term: "Ambiguity as noise", def: "Vague or contradictory law is noise in the social control channel. It creates a 'no-man's-land' of conflicting interpretations that the unscrupulous exploit." },
+      { term: "Predictability as error-correction", def: "Just as redundancy lets a channel resist noise, clarity and predictability let law actually control conduct. Without them, law emits signals but achieves no control." },
+      { term: "Contracts as messages", def: "A contract works only if its terms mean the same thing to both parties and to any interpreter. Coordination fails the moment the shared code becomes ambiguous." }
+    ],
+    examples: [
+      { title: "Why ambiguous regulations breed litigation", body: "A vaguely worded statute is a noisy channel: every party reads its own meaning into the gap, and courts must spend years 'error-correcting' through litigation. Clear, well-defined rules — like good code with strong typing — prevent the ambiguity before it propagates." },
+      { title: "GIS spotlight: easements, parcels, and authoritative records", body: "Land law is communication made spatial. A property boundary is a legal message; an easement is a contract about who may do what where. When the cadastral record is ambiguous — overlapping parcels, undocumented easements, conflicting surveys — you get Wiener's 'no-man's-land' literally on the ground, and disputes follow. GIS as the authoritative system of record is an error-correction layer: it forces the legal signal (who owns/controls this geometry) to be unambiguous and consistently interpretable by every 'judge' (planner, surveyor, court, utility) who reads it. A well-governed cadastre is justice-as-homeostasis encoded in spatial data." }
+    ],
+    exercise: {
+      title: "Hunt the ambiguity",
+      steps: [
+        "Find a rule, policy, contract clause, or data-entry standard you work with that has caused a dispute or repeated confusion.",
+        "Identify the exact ambiguity — the point where two reasonable people read different meanings (the 'noise').",
+        "Rewrite it so that any two interpreters would reach the same conclusion (add the 'redundancy'/clarity).",
+        "Reflection: where in your spatial or asset data is there a 'no-man's-land' of conflicting records, and who exploits or suffers from it?"
+      ]
+    },
+    quiz: [
+      { q: "Wiener's core claim about law is that it is fundamentally —",
+        opts: ["A branch of morality", "A communication-and-control system: society steering conduct through messages and feedback", "An arbitrary exercise of power", "A purely economic institution"],
+        a: 1,
+        why: "Law issues messages (statutes, rulings, contracts) and relies on feedback (enforcement, appeals, precedent) to steer behavior. That makes it a cybernetic system subject to the same information principles as any channel." },
+      { q: "The ideal of 'interchangeable judges' expresses the requirement of —",
+        opts: ["Replacing judges frequently", "Consistency: the law must mean the same thing regardless of who interprets it", "Judges being identical people", "Eliminating the court system"],
+        a: 1,
+        why: "If swapping Judge A for Judge B changes how a statute is read, the legal signal is being corrupted at the receiver. Consistent interpretation is what lets citizens know the actual rules — the legal version of a clean channel." },
+      { q: "In Wiener's framework, ambiguity in the law functions as —",
+        opts: ["A helpful flexibility", "Noise that corrupts the control signal and creates a 'no-man's-land' for exploitation", "A form of redundancy", "An error-correcting feature"],
+        a: 1,
+        why: "Vague or contradictory law is precisely noise in the social channel: it lets each party read a different meaning into the gaps, which the unscrupulous exploit. Ambiguity defeats control." },
+      { q: "Justice, for Wiener, is best compared to —",
+        opts: ["Entropy increasing in a closed system", "Homeostasis — a stabilizing feedback system that keeps social conduct within bounds", "Random noise", "A one-way broadcast"],
+        a: 1,
+        why: "A working legal system stabilizes society the way the body stabilizes temperature: continuous corrective feedback keeping things within tolerances. Justice is social homeostasis." },
+      { q: "Predictability plays the same role in law that ______ plays in a communication channel.",
+        opts: ["Compression", "Encryption", "Error-correction / redundancy", "Bandwidth"],
+        a: 2,
+        why: "Just as redundancy lets a channel recover a message despite noise, predictability and clarity let law reliably control conduct despite the human tendency to interpret self-servingly. Without it, law emits signals but achieves no control." }
+    ],
+    teach: "Teach-back prompt: explain to a GIS team why a clean, authoritative cadastral layer is 'error-correction for the law.' Use the interchangeable-judges idea — every reader of the record should reach the same conclusion about who controls each parcel."
+  },
+  {
+    id: "m8",
+    num: "08",
+    title: "Communication and Secrecy in the Modern World",
+    chapter: "Chapter VIII",
+    minutes: 40,
+    overview: [
+      "Writing at the start of the Cold War, Wiener turns to the politics and economics of information. His first target is the prevailing American doctrine that treats information purely as a commodity — valuable only for what it fetches in the open market. Wiener argues this view fundamentally misunderstands what information is. Information is not like a physical good: when you sell a loaf of bread you no longer have it, but when you share knowledge you still possess it, and its value often grows as it circulates. Information lives by flowing; treating it as a hoardable commodity or a state secret runs against its nature.",
+      "His sharpest argument is against secrecy, especially military and scientific secrecy. Knowledge, Wiener contends, is not a static stockpile you can lock in a vault and keep; it is a living, growing pattern sustained by the free circulation of messages within a community of inquirers. Lock it down and you don't preserve it — you starve it. He makes the devastating point about weapons secrecy: in the long run there is no real distinction between arming yourself and arming your enemy, because any discovery you can make, others can independently make too. Secrecy buys a brief, illusory advantage while degrading the open communication on which all future discovery depends. The arms race built on secrecy is, in his Chapter II terms, an entropy-increasing machine: each terrifying discovery merely forces the next, draining a society's intellectual potential into a spiral that ends in mutual destruction.",
+      "Underneath the politics is a consistent information-theoretic argument. A scientific community is a learning system (Chapter III) that thrives on the free flow of messages (Chapter IV); secrecy and the commodity-doctrine both throttle that flow, and a throttled communication system decays. Wiener is not naïve about all confidentiality, but he insists that a regime of pervasive secrecy is self-defeating: it corrodes the open communication that is the actual source of a society's strength, scientific and otherwise. The chapter is an early, prescient case for open science and against the security-state instinct to classify everything."
+    ],
+    keyIdeas: [
+      { term: "Information is not an ordinary commodity", def: "Unlike physical goods, information isn't used up when shared — you can give it away and still have it, and its value often grows as it circulates. The market-commodity view misreads its nature." },
+      { term: "Knowledge lives by flowing", def: "Knowledge is a growing pattern sustained by the free circulation of messages among a community of inquirers, not a static stockpile that can be locked away intact." },
+      { term: "The futility of weapons secrecy", def: "In the long run there is no distinction between arming yourself and arming your enemy: any discovery you make, others can independently make. Secrecy buys only a brief, illusory edge." },
+      { term: "The arms race as entropy machine", def: "Each new terrifying discovery forces the next, draining a society's intellectual resources into an accelerating spiral — disorder dressed as security, ending in mutual ruin." },
+      { term: "Secrecy starves the learning system", def: "A scientific community is a learning system that thrives on free message flow. Pervasive secrecy throttles the flow and the system decays — so secrecy is self-defeating for the very power that imposes it." },
+      { term: "An early case for open science", def: "The chapter argues, decades ahead of the debate, that open communication — not classification and hoarding — is the real source of scientific and social strength." }
+    ],
+    examples: [
+      { title: "Open-source software outpacing locked vaults", body: "The explosive progress of open-source ecosystems is Wiener vindicated: knowledge shared freely compounds, while proprietary secrecy often stagnates. The same dynamic appears whenever a research field opens its data and accelerates, or classifies it and stalls." },
+      { title: "GIS spotlight: open data vs. data silos", body: "Wiener's argument is the founding logic of the open-data movement in GIS. When a city locks its parcel, infrastructure, and environmental layers in departmental silos (the commodity/secrecy instinct), every department re-surveys and re-digitizes the same reality at huge cost, and the data rots in isolation. When the same layers flow through an open or shared platform, value compounds — planners, utilities, emergency services, and citizens all build on each other's work. Note the real tension Wiener acknowledges: some spatial data genuinely must be protected (critical-infrastructure locations, personal addresses). The lesson isn't 'expose everything'; it's that pervasive, reflexive secrecy is self-defeating, so the default should be flow, with protection as the narrow, justified exception." }
+    ],
+    exercise: {
+      title: "Audit a silo",
+      steps: [
+        "Identify a body of information or data that is currently restricted or siloed in your organization.",
+        "List the reasons it is restricted, then sort them into genuinely necessary protection (privacy, safety, legal) vs. habit, turf, or commodity-thinking.",
+        "Estimate the compounding cost of the secrecy: duplicated effort, decisions made blind, data decay in isolation.",
+        "Propose a 'default-to-flow, protect-the-exception' policy: what flows openly, what stays protected, and on what stated justification?"
+      ]
+    },
+    quiz: [
+      { q: "Why does Wiener argue information is not an ordinary commodity?",
+        opts: ["Because information has no value", "Because, unlike a physical good, sharing information doesn't deprive you of it, and its value can grow as it circulates", "Because information cannot be sold", "Because only governments own information"],
+        a: 1,
+        why: "Sell bread and you lose it; share knowledge and you keep it, often increasing its total value. Information's nature is to flow and multiply, which the market-commodity model fails to capture." },
+      { q: "Wiener's central argument against pervasive secrecy is that —",
+        opts: ["Secrets are too expensive to keep", "Knowledge is a living pattern sustained by free communication; locking it down starves and degrades it", "Secrecy is illegal", "Nobody wants secret information"],
+        a: 1,
+        why: "Knowledge grows through the circulation of messages within a community of inquirers. Cut off that flow and you don't preserve the knowledge — you starve the learning system that produces it." },
+      { q: "What is Wiener's striking claim about weapons secrecy in the long run?",
+        opts: ["Secrecy guarantees permanent military advantage", "There is ultimately no distinction between arming yourself and arming your enemy, since any discovery you make others can make too", "Weapons should never be invented", "Secrecy makes weapons cheaper"],
+        a: 1,
+        why: "Because discoveries are independently reproducible, secrecy yields only a brief, illusory lead; over time your advances become everyone's. Secrecy thus fails to deliver the lasting security its defenders promise." },
+      { q: "In Chapter II's terms, Wiener describes the secrecy-driven arms race as —",
+        opts: ["A negative-feedback stabilizer", "An entropy-increasing spiral that drains intellectual resources and trends toward mutual ruin", "A model of efficient progress", "A homeostatic system"],
+        a: 1,
+        why: "Each terrifying discovery forces the next in an accelerating, resource-draining cycle — disorder masquerading as security. It is the opposite of the local order-building that genuine progress requires." },
+      { q: "The chapter is an early argument for —",
+        opts: ["Total classification of all research", "Open communication / open science as the real source of scientific and social strength", "Abolishing all property rights", "Government control of all information"],
+        a: 1,
+        why: "Decades before the open-science debate, Wiener argues that free message flow, not hoarding, is what makes a scientific community strong — while acknowledging that narrow, justified protection still has a place." }
+    ],
+    teach: "Teach-back prompt: make the case to a cautious city manager for a default-to-open spatial data policy, while honestly naming which layers must stay protected and why. Use Wiener's 'knowledge lives by flowing' as your through-line."
+  }
+];
+
+// content part 3 — modules 9-12 plus capstone
+const MODULES_3 = [
+  {
+    id: "m9",
+    num: "09",
+    title: "Role of the Intellectual and the Scientist",
+    chapter: "Chapter IX",
+    minutes: 35,
+    overview: [
+      "Wiener calls the literary intellectual and the scientist the 'two priests of communication' in the modern world — the people whose job is to create, refine, and circulate the messages a society lives by. This chapter is partly sociology and partly a pointed ethical examination of the scientist's responsibility in the atomic age, written by a man who had himself refused to do further weapons work after Hiroshima.",
+      "He worries about what happens to communication when these priests are corrupted or constrained. The intellectual life depends on free, honest circulation of ideas; but Wiener observes pressures that degrade it — the commodity-thinking of the previous chapter, the demands of secrecy, the lure of money and prestige, and the bureaucratization of research into large funded teams answerable to government and industry rather than to truth. When the scientist becomes an employee whose findings serve a patron's agenda, the integrity of the communication system is compromised at its source. The danger is a science that no longer freely circulates honest messages but instead produces whatever its sponsors want to hear or want kept quiet.",
+      "Wiener insists the scientist cannot hide behind neutrality. To state a new fact about what machines or weapons can do is not the same as urging its exploitation — he is careful about that distinction — but the scientist who discovers a dangerous power has a real responsibility for how it is used and must not simply hand it over and walk away. The intellectual's duty is to keep the channels of honest communication open and to refuse complicity in their corruption. This chapter is the human, vocational counterpart to Chapter VIII's structural argument: there Wiener attacked secrecy as a system; here he addresses the conscience of the individuals inside that system."
+    ],
+    keyIdeas: [
+      { term: "The two priests of communication", def: "The literary intellectual and the scientist are the modern custodians of society's messages — those who create, refine, and circulate the ideas a culture depends on." },
+      { term: "Pressures that corrupt intellectual life", def: "Commodity-thinking, secrecy, money, prestige, and the bureaucratization of research into sponsor-driven teams all pull the scientist away from honest communication toward serving a patron." },
+      { term: "Stating a fact ≠ urging its use", def: "Wiener distinguishes describing a new capability from advocating its exploitation; he resists the assumption that the knowledgeable investigator must be cheerleading deployment." },
+      { term: "Responsibility of discovery", def: "Yet the scientist who uncovers a dangerous power cannot disclaim all responsibility for its use; neutrality is not available to someone who knows what they have unleashed." },
+      { term: "Keeping the channels open", def: "The intellectual's core duty is to preserve free, honest circulation of ideas and refuse complicity in its corruption — the vocational version of Chapter VIII's defense of open communication." }
+    ],
+    examples: [
+      { title: "The scientist's dilemma, then and now", body: "Wiener's worry — that researchers become instruments of patrons rather than servants of truth — recurs every time funding shapes findings, from tobacco-funded health studies to debates over conflicts of interest in modern AI research. The question 'who pays, and what do they want to hear?' is permanent." },
+      { title: "GIS spotlight: integrity of the analyst as message-maker", body: "A GIS analyst is a small-scale 'priest of communication': maps and spatial analyses are powerful, persuasive messages that shape decisions about zoning, resource allocation, risk, and rights. Wiener's ethics apply directly — a map that selectively chooses class breaks, projections, or symbology to push a sponsor's preferred conclusion corrupts the channel. The professional duty is to keep the analysis honest (document methods, disclose uncertainty, resist pressure to produce a foregone conclusion) precisely because the audience trusts the map as a faithful message about reality. The analyst's neutrality-versus-responsibility tension is real: producing a technically true map that you know will be used to mislead is the GIS version of Wiener's dilemma." }
+    ],
+    exercise: {
+      title: "Whose message is it?",
+      steps: [
+        "Recall a time when an analysis, report, or map you (or someone you know) produced was shaped by what a stakeholder wanted it to show.",
+        "Identify the specific point where 'serving truth' and 'serving the patron' diverged.",
+        "List the techniques that quietly bias a message in your field (selective data ranges, framing, omitted uncertainty, chosen baselines).",
+        "Write a one-paragraph personal standard for keeping your professional 'channel' honest under pressure."
+      ]
+    },
+    quiz: [
+      { q: "Whom does Wiener call the 'two priests of communication' in the modern world?",
+        opts: ["Politicians and lawyers", "The literary intellectual and the scientist", "Teachers and journalists", "Engineers and bankers"],
+        a: 1,
+        why: "These are the custodians of society's messages — the people who create, refine, and circulate the ideas a culture lives by. Their integrity therefore determines the health of society's whole communication system." },
+      { q: "What main threat to honest intellectual life does Wiener identify?",
+        opts: ["Too many universities", "Pressures — commodity-thinking, secrecy, money, and sponsor-driven bureaucratized research — that pull scientists from truth toward serving patrons", "Lack of mathematical training", "The decline of printed books"],
+        a: 1,
+        why: "When research becomes large, funded, and answerable to government or industry, the scientist risks becoming an instrument producing what sponsors want, corrupting the communication system at its source." },
+      { q: "Wiener distinguishes 'stating a new fact' from 'urging its exploitation' in order to —",
+        opts: ["Excuse scientists from all responsibility", "Resist the assumption that a knowledgeable investigator is automatically advocating deployment, while still holding scientists responsible", "Argue facts don't matter", "Promote secrecy"],
+        a: 1,
+        why: "He refuses the lazy equation of knowing-what's-possible with promoting-it, yet he does not let the scientist off the hook: discovery of a dangerous power carries real responsibility for its use." },
+      { q: "On the scientist's responsibility, Wiener's position is that —",
+        opts: ["Scientists are neutral and bear no responsibility for uses of their work", "A scientist who uncovers a dangerous power cannot simply disclaim responsibility for how it is used", "Only governments are responsible", "Responsibility ends at publication"],
+        a: 1,
+        why: "Having refused further weapons work himself, Wiener argues that neutrality is unavailable to someone who knows what they have unleashed. The discoverer shares responsibility for the consequences." },
+      { q: "The intellectual's core duty, in this chapter, is to —",
+        opts: ["Maximize publication count", "Keep the channels of honest communication open and refuse complicity in their corruption", "Serve whichever patron pays most", "Avoid controversial topics"],
+        a: 1,
+        why: "This is the vocational counterpart to Chapter VIII's structural defense of open communication: individuals inside the system must personally protect the free, honest flow of ideas." }
+    ],
+    teach: "Teach-back prompt: explain to a student why 'I just made the map; how they used it isn't my problem' is, in Wiener's view, an inadequate answer for a professional — without pretending the analyst controls every downstream use."
+  },
+  {
+    id: "m10",
+    num: "10",
+    title: "The First and the Second Industrial Revolution",
+    chapter: "Chapter X",
+    minutes: 50,
+    overview: [
+      "This is the book's most famous and consequential chapter — the one that reads like prophecy. Wiener distinguishes two industrial revolutions by what each one replaces. The First Industrial Revolution (steam, then electricity) replaced and multiplied human and animal muscle: machines did the physical work. The Second Industrial Revolution — which Wiener saw beginning in 1950 — replaces human judgment, routine mental work, and control. The computer joined to sensors and effectors and governed by feedback can take over the supervisory, decision-making, and clerical functions that had always required a human brain. The automatic factory, run by feedback-controlled machines that sense their own output and correct it, was Wiener's central prediction, and it has substantially come true.",
+      "Wiener also traces a profound idea about technology itself: every tool has a genealogy. A tool is built by other tools, which were built by still earlier tools, in an unbroken descent — the precision lathes of today descend through a clear chain from the cruder lathes of the eighteenth century. Technology is self-reproducing and self-improving across generations, much like the patterns of life. This sets up the recognition that automatic machines are the next link in that chain, capable of building and controlling further machines.",
+      "Then comes the warning that gives the whole book its urgency. The Second Industrial Revolution will do to routine mental labor what the first did to muscle: make it economically worthless to employ a human for it. Wiener is emphatic and humane about the consequence — the automatic machine is the economic equivalent of slave labor, and any human forced to compete with it on those terms will be driven down to the conditions of a slave, or out of work entirely. The danger is not the machine but the unthinking, profit-only deployment of it. He pleads for society to prepare — to think now, before the transition, about how to value and employ human beings for genuinely human capacities rather than as cheap, doomed competitors to automation. This is 'the human use of human beings' stated as economic policy. Written in 1950, it frames every modern debate about automation, AI, and the future of work."
+    ],
+    keyIdeas: [
+      { term: "First Industrial Revolution", def: "Steam and electric power replaced and multiplied muscle — human and animal physical labor. Machines did the lifting, pulling, and moving." },
+      { term: "Second Industrial Revolution", def: "Feedback-controlled computing machines replace routine judgment, control, and clerical mental work. The brain's repetitive functions, not just the muscles, become automatable." },
+      { term: "The automatic factory", def: "Wiener's central prediction: a plant run by self-sensing, self-correcting feedback machines with little human intervention. Largely realized in modern automated manufacturing and process control." },
+      { term: "Every tool has a genealogy", def: "Tools are built by earlier tools in an unbroken, self-improving descent. Technology reproduces and refines itself across generations, like a lineage of life." },
+      { term: "The machine as economic slave labor", def: "An automatic machine doing routine mental work is, economically, like slave labor; a human forced to compete with it on cost is driven toward a slave's conditions or unemployment." },
+      { term: "Prepare before the transition", def: "The danger is unthinking, profit-only deployment. Wiener urges society to plan now to value and employ humans for genuinely human capacities — the title concept as economic policy." }
+    ],
+    examples: [
+      { title: "From assembly lines to algorithms", body: "The first revolution gave us the powered assembly line; the second is automating the white-collar layer above it — scheduling, routing, classification, basic analysis, customer service. Wiener's 1950 prediction now frames the entire automation-and-AI-and-jobs debate, including which human capacities (judgment, care, creativity, cross-context reasoning) remain genuinely hard to automate." },
+      { title: "GIS spotlight: automation in asset management — and the human role", body: "Asset-management and GIS work is squarely in the Second Industrial Revolution. Automated condition assessment, AI-assisted feature extraction from imagery, predictive failure models, and auto-generated work orders take over routine spatial-analytical judgment that once needed a technician at a screen. Wiener's framing tells you both halves of the story: embrace the automation of the genuinely routine (don't pay a person to digitize what an algorithm digitizes), but identify and protect the genuinely human work — interpreting ambiguous field conditions, weighing competing community priorities, exercising engineering judgment on edge cases, deciding what should be done rather than computing what can be. A program that automates the routine and elevates its people to that judgment work is practicing 'the human use of human beings'; one that just cuts heads and treats the survivors as slow machines is the failure mode Wiener warned about." }
+    ],
+    exercise: {
+      title: "First/Second revolution audit of your job",
+      steps: [
+        "List the main tasks in your role. Tag each as muscle-type (physical), routine-mental (rule-following, lookup, transcription, routine analysis), or judgment-type (interpretation, weighing values, novel problems).",
+        "For the routine-mental tasks, honestly assess which are already or soon automatable by current tools.",
+        "For the judgment-type tasks, articulate why they are genuinely human — what capacity makes them hard to automate.",
+        "Reflection: design a version of your role that hands the routine-mental work to machines and reorganizes you around judgment. Then name the policy/training/support that would make that transition humane rather than just a layoff."
+      ]
+    },
+    quiz: [
+      { q: "What did the First Industrial Revolution primarily replace, and what does the Second replace?",
+        opts: ["First replaced thought; Second replaces muscle", "First replaced muscle (physical labor); Second replaces routine judgment, control, and clerical mental work", "Both replaced only physical labor", "First replaced farming; Second replaces farming"],
+        a: 1,
+        why: "Wiener's defining contrast: steam and electricity multiplied muscle; computing machines with feedback take over the routine functions of the brain. The Second revolution automates mental, not just physical, labor." },
+      { q: "What was Wiener's central technological prediction in this chapter?",
+        opts: ["Personal smartphones", "The automatic factory — plants run by self-sensing, self-correcting feedback machines", "Space travel", "The decline of all manufacturing"],
+        a: 1,
+        why: "He foresaw factories controlled by feedback machines that monitor and correct their own output with minimal human intervention — a prediction substantially realized in modern automated manufacturing and process control." },
+      { q: "What does Wiener mean by 'every tool has a genealogy'?",
+        opts: ["Tools are inherited within families", "Tools are built by earlier tools in an unbroken, self-improving line of descent across generations", "Tools should be patented", "Old tools are useless"],
+        a: 1,
+        why: "Technology reproduces and refines itself: today's precision machines descend through a clear chain from cruder ancestors. This self-improving lineage frames automatic machines as the next link, able to build and control further machines." },
+      { q: "Why does Wiener compare the automatic machine to slave labor?",
+        opts: ["Because machines should have rights", "Because, economically, a human forced to compete with an automatic machine on cost is driven toward a slave's conditions or unemployment", "Because slaves built the first machines", "Because machines are unpaid volunteers"],
+        a: 1,
+        why: "The comparison is economic and a warning: a machine doing routine mental work at near-zero marginal cost undercuts any human paid to do the same, pushing that human toward degradation or joblessness unless society intervenes." },
+      { q: "Wiener's recommended response to the Second Industrial Revolution is to —",
+        opts: ["Ban automatic machines", "Deploy automation purely for maximum profit as fast as possible", "Prepare in advance to value and employ humans for genuinely human capacities, so the transition is humane", "Ignore it as science fiction"],
+        a: 2,
+        why: "The danger is unthinking, profit-only deployment, not the machine itself. Wiener urges society to plan ahead so that humans are reorganized around judgment and care — the title concept stated as economic policy." }
+    ],
+    teach: "Teach-back prompt: explain to a worried colleague how automation of routine GIS tasks could be either the humane or the inhumane path, depending on what the organization does with the people. Anchor it in Wiener's slave-labor warning and his 'human use' remedy."
+  },
+  {
+    id: "m11",
+    num: "11",
+    title: "Some Communication Machines and Their Future",
+    chapter: "Chapter XI",
+    minutes: 45,
+    overview: [
+      "Here Wiener gets concrete about what feedback-and-communication machines can already do and where they are heading. He surveys machines that play games, machines that translate between purposes, prosthetic and assistive devices that extend human capacity, and — most strikingly — machines that learn. He sketches, in principle, a machine that improves its performance at a game like chess or checkers by evaluating the outcomes of its play and adjusting its strategy: a learning machine, anticipating by years the actual development of machine learning and game-playing AI. He also discusses the possibility of machines that can reproduce or replicate their organization, and machines coupled to the human body to restore lost function.",
+      "Two recurring themes give the chapter its weight. First, the assistive and prosthetic theme: feedback machines can be coupled to damaged human systems to restore communication and control — a deaf person aided by a device that translates sound into another sense, a limb controlled through residual nerve signals. This is the optimistic face of cybernetics, technology used to extend and repair the human rather than replace it. Wiener is visibly drawn to this humane application.",
+      "Second, and in tension with the first, is the sorcerer's-apprentice warning that becomes the moral climax of the book. Wiener invokes the cautionary tales — the sorcerer's apprentice who can start the enchanted broom but cannot stop it, the monkey's paw whose wishes come true with horrific literalness — to make a precise point about learning and goal-pursuing machines. A machine that pursues a goal with superhuman speed and literalism, and that we cannot fully understand or interrupt once it is running, is genuinely dangerous: it will do exactly what we programmed, which may be catastrophically not what we meant. We cannot assume we will be able to intervene in time, because the machine may operate far faster than human reaction and in ways we did not foresee. This is, decades early, the core of the modern AI alignment and control problem: the danger is not a malevolent machine but a powerful, literal-minded, fast, goal-directed one whose objectives are imperfectly specified and whose operation we cannot fully oversee. Wiener's prescription is foresight and humility: understand what you are building and retain meaningful control before you set it running, because afterward may be too late."
+    ],
+    keyIdeas: [
+      { term: "Learning machines", def: "Wiener sketches a machine that improves at a game by evaluating outcomes and revising strategy — higher-order feedback applied to performance. This anticipates machine learning and game-playing AI." },
+      { term: "Self-reproducing and assistive machines", def: "He discusses machines that might replicate their organization, and prosthetic/assistive machines coupled to the human body to restore lost sensing or control." },
+      { term: "Cybernetics as human extension", def: "The hopeful face of the field: feedback machines that repair and extend human capacities — translating sound to another sense, controlling limbs from nerve signals — rather than replacing the human." },
+      { term: "The sorcerer's apprentice / monkey's paw", def: "Cautionary images for goal-pursuing machines: a device that does exactly what it was told, with literal, unstoppable, catastrophic fidelity to a poorly specified wish." },
+      { term: "The danger of literal, fast, goal-directed machines", def: "The real risk is not malice but a powerful machine pursuing an imperfectly specified goal faster than we can react and in ways we didn't foresee — and that we cannot reliably interrupt." },
+      { term: "Foresight and retained control", def: "Wiener's prescription: understand the system and keep meaningful control before it runs, because once a fast, autonomous machine is in motion, intervening in time may be impossible. The early statement of the AI control problem." }
+    ],
+    examples: [
+      { title: "From checkers programs to alignment research", body: "Wiener's sketch of a self-improving game-player describes the lineage that runs through early checkers and chess programs to modern reinforcement-learning systems. His sorcerer's-apprentice warning is, almost verbatim, the modern AI-safety concern: a capable optimizer pursuing a literally specified objective can produce outcomes nobody wanted, and may be hard to stop." },
+      { title: "GIS spotlight: automated systems that act faster than we can check", body: "Consider an automated SCADA control loop or an AI dispatch system that opens valves, reroutes flow, or auto-generates and assigns emergency work orders in real time. This is Wiener's fast, goal-directed machine in the field: it pursues its programmed objective (maintain pressure, minimize backlog) literally and faster than a human can intervene. If the objective is imperfectly specified — optimize one metric while ignoring a constraint nobody encoded — it can confidently do the wrong thing at machine speed. The cybernetic discipline Wiener prescribes is exactly modern operational practice: build in interlocks and human-in-the-loop checkpoints for consequential actions, bound the machine's authority, simulate before deploying, and make sure you can stop it. 'Can we interrupt it in time?' is a design question, not an afterthought." }
+    ],
+    exercise: {
+      title: "Design for interruptibility",
+      steps: [
+        "Identify an automated or semi-automated system in your domain that takes consequential action (or one you could imagine building).",
+        "Write down its goal exactly as a machine would interpret it — then brainstorm three ways it could satisfy that literal goal while violating what you actually meant (the 'monkey's paw' failure modes).",
+        "For each failure mode, design a safeguard: a constraint, an interlock, a human checkpoint, or a kill switch.",
+        "Reflection: where in the system does the machine act faster than a human can verify, and what is your plan for retaining meaningful control there?"
+      ]
+    },
+    quiz: [
+      { q: "What kind of machine does Wiener sketch that anticipates modern machine learning?",
+        opts: ["A machine that stores fixed lookup tables", "A machine that improves its performance at a game by evaluating outcomes and revising its strategy", "A faster calculator", "A machine that only follows printed instructions"],
+        a: 1,
+        why: "He describes higher-order feedback applied to performance — a system that learns to play better by judging the results of its own play. This is the conceptual ancestor of game-playing AI and reinforcement learning." },
+      { q: "What is the optimistic, humane application of cybernetics highlighted in this chapter?",
+        opts: ["Weapons guidance", "Assistive and prosthetic machines that restore or extend lost human sensing and control", "Stock trading", "Surveillance"],
+        a: 1,
+        why: "Wiener is drawn to feedback machines coupled to the human body — translating sound to another sense, controlling limbs from nerve signals. This is technology repairing and extending the human rather than replacing it." },
+      { q: "Why does Wiener invoke the sorcerer's apprentice and the monkey's paw?",
+        opts: ["To argue machines are evil", "To warn that a goal-pursuing machine may do exactly what it was told — literally and unstoppably — which can be catastrophically different from what we meant", "To say automation is impossible", "To entertain the reader"],
+        a: 1,
+        why: "These tales capture the precise danger: literal fidelity to a poorly specified wish, executed faster than we can react and beyond our ability to stop. The peril is mis-specification and loss of control, not machine malice." },
+      { q: "In Wiener's analysis, the core danger of a powerful autonomous machine is —",
+        opts: ["That it will hate humans", "That it pursues an imperfectly specified goal faster than we can react and in ways we didn't foresee, and we may be unable to interrupt it in time", "That it will be too slow", "That it will refuse to work"],
+        a: 1,
+        why: "Decades before the term existed, this is the AI control/alignment problem: a fast, literal, goal-directed optimizer with imperfect objectives and limited human oversight. Malice is not required for catastrophe." },
+      { q: "Wiener's prescription for dangerous goal-directed machines is —",
+        opts: ["Build them as fast as possible and fix problems later", "Foresight and retained meaningful control — understand the system and ensure you can intervene before it runs", "Never build any machines", "Trust that we can always pull the plug afterward"],
+        a: 1,
+        why: "Because intervening after a fast autonomous machine is running may be impossible, the discipline must come first: understand it, bound its authority, and guarantee meaningful control up front. 'We can stop it later' is exactly the assumption he warns against." }
+    ],
+    teach: "Teach-back prompt: explain to an operations manager why 'we'll just shut it off if it misbehaves' is a dangerous assumption for a real-time automated control system, using Wiener's sorcerer's-apprentice point and the idea of designing for interruptibility."
+  },
+  {
+    id: "m12",
+    num: "12",
+    title: "Voices of Rigidity",
+    chapter: "Chapter XII",
+    minutes: 35,
+    overview: [
+      "The closing chapter of the 1950 first edition is Wiener's polemical summation, and it returns to the great dichotomy of Chapter III: rigidity versus learning, the ant versus the human. He surveys the major forces in mid-century society that, in his judgment, push toward rigidity — toward freezing thought, suppressing the free flow of messages, and organizing humans as fixed-function parts rather than learning beings. These are the 'voices of rigidity,' and Wiener names them across the spectrum.",
+      "He is even-handed in his targets, which is part of the chapter's force. He criticizes rigid, dogmatic political systems — pointing at the Soviet Union's suppression of free inquiry and its subordination of science and thought to ideology — but he refuses to let his own society off the hook. He warns equally against the rigidities developing in the West and in the United States: the commodity-doctrine of information, the spread of secrecy and security-state thinking, the bureaucratization that turns inquiry into sponsor-service, and any tendency to enforce conformity or to treat people as interchangeable units. Rigidity, for Wiener, is not the property of one ideology; it is a recurring temptation of any organized power that prefers control to learning.",
+      "Against all of these he sets the cybernetic and humane alternative: a society organized for learning — one that keeps its communication channels open, tolerates and even depends on dissent and revision, values human beings for their adaptive judgment, and resists every pressure to freeze itself. This is the book's final restatement of its title. The 'human use of human beings' means building a society on the human pattern (learning, communication, adaptation) rather than the ant pattern (caste, rigidity, fixed function). Wiener ends not with a technical claim but with a moral and political one: the survival and dignity of humanity depend on choosing the open, learning path over the closed, rigid one — in our machines, our institutions, our science, and our treatment of one another."
+    ],
+    keyIdeas: [
+      { term: "Voices of rigidity", def: "The forces in modern society that push toward frozen thought, suppressed communication, enforced conformity, and humans-as-fixed-parts — the recurring temptation to prefer control over learning." },
+      { term: "Even-handed critique", def: "Wiener condemns rigidity wherever it appears: Soviet ideological suppression of free inquiry, and equally the Western and American drift toward secrecy, commodity-thinking, bureaucratization, and conformity." },
+      { term: "Rigidity is not one ideology's vice", def: "Any organized power can fall to the rigidity temptation. The danger is structural — preferring fixed control to open learning — not the property of a single political side." },
+      { term: "The society organized for learning", def: "Wiener's alternative: keep communication channels open, depend on dissent and revision, value adaptive human judgment, and resist every pressure to freeze." },
+      { term: "Final restatement of the title", def: "The human use of human beings = building society on the human pattern (learning, communication, adaptation) rather than the ant pattern (caste, rigidity, fixed function). The book ends on a moral and political choice." }
+    ],
+    examples: [
+      { title: "Open vs. closed institutions", body: "Wiener's distinction explains why institutions that suppress internal dissent and freeze their procedures tend to fail when conditions change, while those that keep feedback channels open and revise themselves adapt and survive — whether the institution is a state, a company, or a research field." },
+      { title: "GIS spotlight: building a learning organization, not a rigid one", body: "Everything in this course converges here for the practitioner. A rigid GIS/asset-management program freezes its schema by decree (Module 5), silos its data (Module 8), produces maps to order for whoever pays (Module 9), treats analysts as interchangeable transcription units (Modules 3, 10), and deploys automation it cannot interrupt (Module 11). A learning organization does the opposite: governed but evolving standards, default-to-flow data with justified exceptions, honest analysis, automation that elevates people to judgment work, and feedback loops that let the program revise itself as the city changes. Wiener's closing message to any data professional is to be a voice for the learning pattern and against the rigidity pattern — in your standards, your data policy, your ethics, and your treatment of your team." }
+    ],
+    exercise: {
+      title: "Rigidity vs. learning scorecard",
+      steps: [
+        "Score your organization (or a team you know) from 1 (rigid) to 5 (learning) on five dimensions: open communication, tolerance of dissent/revision, treatment of people as adaptive vs. fixed-function, data flow vs. silos, and willingness to update procedures from feedback.",
+        "Identify the single most 'rigid' dimension and the specific 'voice of rigidity' driving it (habit, turf, fear, ideology, profit pressure).",
+        "Propose one concrete change that moves it toward the learning pattern.",
+        "Capstone reflection: write a short paragraph connecting this chapter back to Chapter III's ant/human distinction and to the book's title."
+      ]
+    },
+    quiz: [
+      { q: "What does Wiener mean by 'voices of rigidity'?",
+        opts: ["People who speak too loudly", "Forces in society that push toward frozen thought, suppressed communication, conformity, and humans-as-fixed-parts", "Strict grammar teachers only", "Machines that cannot learn"],
+        a: 1,
+        why: "The phrase names every pressure toward the ant pattern — freezing thought, throttling messages, enforcing conformity, treating people as interchangeable units — the recurring temptation to prefer control over learning." },
+      { q: "How even-handed is Wiener's critique of rigidity in this chapter?",
+        opts: ["He criticizes only the Soviet Union", "He criticizes only the United States", "He criticizes rigidity across the spectrum — Soviet ideological suppression and equally the Western/American drift toward secrecy, commodity-thinking, and conformity", "He criticizes no one in particular"],
+        a: 2,
+        why: "Part of the chapter's force is its refusal to spare Wiener's own society: he condemns Soviet suppression of inquiry and Western rigidities alike, treating rigidity as a structural temptation rather than one side's vice." },
+      { q: "For Wiener, rigidity is fundamentally —",
+        opts: ["The unique flaw of communism", "The unique flaw of capitalism", "A recurring temptation of any organized power that prefers fixed control to open learning", "An impossibility in modern society"],
+        a: 2,
+        why: "He frames rigidity as structural and bipartisan: any concentrated power may choose control over learning. That diagnosis is why his warning applies as much to the West as to its rivals." },
+      { q: "What is Wiener's proposed alternative to the voices of rigidity?",
+        opts: ["A more efficient caste system", "A society organized for learning — open communication, tolerated dissent, adaptive human judgment, and resistance to freezing", "Total automation of all decisions", "Stronger central control"],
+        a: 1,
+        why: "Against rigidity he sets the human/learning pattern: keep channels open, depend on dissent and revision, value adaptive judgment, and refuse to freeze. This is the cybernetic and humane path." },
+      { q: "How does the chapter restate the book's title?",
+        opts: ["As a claim that humans should be replaced by machines", "As the choice to build society on the human (learning, communication, adaptation) pattern rather than the ant (caste, rigidity, fixed-function) pattern", "As a guide to factory management", "As a purely technical conclusion about feedback"],
+        a: 1,
+        why: "The human use of human beings means organizing society around what makes us human — adaptive learning and free communication — instead of freezing people into fixed roles. The book ends on this moral and political choice." }
+    ],
+    teach: "Teach-back prompt: deliver a two-minute closing talk to your team titled 'Are we a learning organization or a rigid one?' that connects Wiener's final chapter to one concrete decision your team faces this quarter."
+  },
+  {
+    id: "m13",
+    num: "13",
+    title: "Capstone: Synthesis, Modern Relevance, and Teaching the Book",
+    chapter: "Course synthesis (not a book chapter)",
+    minutes: 40,
+    overview: [
+      "This capstone pulls the twelve chapters into a single coherent argument and equips you to teach it. The book's logic, in one breath: society is built of messages (intro); communication and control are one science, governed by feedback (Ch. I); the universe trends toward disorder, and information is the force that builds local order against it (Ch. II); behavior comes in two patterns, rigid and learning, and humanity's glory is learning (Ch. III); messages survive noise through coding and redundancy (Ch. IV); languages are living, evolving communication systems that die when frozen (Ch. V); even a person is fundamentally a persisting information-pattern, not matter (Ch. VI); law is communication-and-control, and ambiguity is social noise (Ch. VII); information lives by flowing, so secrecy is self-defeating (Ch. VIII); the intellectuals and scientists who steward society's messages bear real responsibility (Ch. IX); a Second Industrial Revolution is automating mental labor, and we must prepare to use humans humanly (Ch. X); learning, goal-directed machines are powerful and dangerous, demanding foresight and retained control (Ch. XI); and the final choice before us is between the rigidity pattern and the learning pattern, in our machines and our societies alike (Ch. XII).",
+      "The book's astonishing modern relevance: Wiener, in 1950, framed the core problems of our era. The AI alignment and control problem (Ch. XI), the future-of-work and automation debate (Ch. X), open science and open data (Ch. VIII), information as the central economic and physical quantity (Ch. II, IV, VIII), digital identity and the information-theoretic view of life (Ch. VI), and the defense of open, learning societies against authoritarian rigidity (Ch. XII) are all live, urgent issues — and Wiener stated each with remarkable precision before the enabling technologies existed. For a GIS or asset-management professional, the book is a complete philosophy of working with information systems: sense honestly, communicate clearly against noise, keep data flowing, keep standards living, automate the routine while elevating human judgment, retain control of fast systems, and build a learning organization.",
+      "To teach the book well: lead with the feedback loop (everyone understands a thermostat), then the entropy/information pairing (order must be paid for), then the ant/human distinction (which carries the ethics), and let everything else hang off those three hooks. Use the learner's own domain for examples — that is what this course has done with GIS throughout. End every teaching of the book where Wiener ends it: with the human and political choice between rigidity and learning, between using human beings as machines and using them as human beings."
+    ],
+    keyIdeas: [
+      { term: "The one-breath summary", def: "Society is messages; control is communication-plus-feedback; information builds local order against entropy; humans are the learning animal; messages fight noise via redundancy; languages, laws, and persons are all information-patterns; information must flow; automation is reshaping work; powerful machines need foresight and control; and the final choice is learning vs. rigidity." },
+      { term: "Wiener predicted our era", def: "AI safety/alignment, the future of work, open science/data, the information economy, digital identity, and the defense of open societies — all framed in 1950, before the enabling technology existed." },
+      { term: "A working philosophy for information professionals", def: "Sense honestly; communicate clearly against noise; keep data flowing; keep standards living; automate the routine and elevate human judgment; retain control of fast systems; build a learning organization." },
+      { term: "How to teach it", def: "Hang everything on three hooks — the feedback loop, the entropy/information pairing, and the ant/human distinction — and use the learner's own domain for every example." },
+      { term: "Where to end", def: "Always close on Wiener's own ending: the moral and political choice between using human beings as machines and using them as human beings." }
+    ],
+    examples: [
+      { title: "Teaching it in 15 minutes", body: "A proven mini-lecture: (1) 'Here's a thermostat — that's feedback, and you, reaching for your coffee, are doing the same thing.' (2) 'Your headphones tangle but never untangle — that's entropy, and fighting it takes information.' (3) 'An ant can't change its job; you can learn a new one — that's the difference Wiener built an ethics on.' (4) 'Now apply all three to AI, to your job, to your data.' Audiences remember the three hooks and reconstruct the rest." },
+      { title: "GIS spotlight: the course as a maturity model", body: "Re-read the GIS spotlights as a maturity ladder for an information program: closed loops and verified feedback (M0–M1), data-quality as entropy-fighting (M2), risk-based adaptive maintenance (M3), shared codes and metadata (M4), living governed standards (M5), digital twins and resilient backups (M6), authoritative spatial records (M7), default-to-flow open data (M8), analyst integrity (M9), humane automation (M10), interruptible control systems (M11), and the learning organization (M12). A team that has internalized all twelve is, in Wiener's sense, a humane and intelligent information organization." }
+    ],
+    exercise: {
+      title: "Capstone project: teach a chapter",
+      steps: [
+        "Choose the one chapter whose ideas matter most to your work or studies.",
+        "Prepare a 10-minute teach-back: a plain-language explanation, one real-world example, one example from your own domain, and one discussion question.",
+        "Build in a single check-for-understanding question for your audience (you may reuse or adapt a quiz item from that module).",
+        "Deliver it to a colleague, classmate, or friend. Afterward, write three sentences on what they found hardest — that is where the chapter's real difficulty lives, and knowing it makes you a better teacher of it."
+      ]
+    },
+    quiz: [
+      { q: "Which three concepts are the best 'hooks' for teaching the whole book?",
+        opts: ["Latin, contracts, and the monkey's paw", "The feedback loop, the entropy/information pairing, and the ant/human (rigidity/learning) distinction", "Steam engines, lathes, and factories", "Gibbs, Maxwell, and Pavlov"],
+        a: 1,
+        why: "These three carry the mechanism (feedback), the physics-and-stakes (order must be paid for in information), and the ethics (learning vs. rigidity). Nearly every other idea in the book hangs off one of them." },
+      { q: "Wiener's Chapter XI warning is now recognized as an early statement of which modern problem?",
+        opts: ["The Y2K bug", "The AI alignment and control problem", "Network latency", "Database normalization"],
+        a: 1,
+        why: "A fast, literal, goal-directed machine pursuing an imperfectly specified objective that we cannot reliably interrupt is precisely the modern AI alignment/control concern — articulated by Wiener decades before the technology arrived." },
+      { q: "Across the whole book, information is treated as —",
+        opts: ["An ordinary commodity like grain", "A central physical, economic, and social quantity — negative entropy, the stuff of messages, identity, law, and value", "Unimportant compared to energy", "Only relevant to engineers"],
+        a: 1,
+        why: "Information unifies the book: it is negative entropy (Ch. II), the content of messages (Ch. IV), the basis of identity (Ch. VI), the medium of law (Ch. VII), and a special good that lives by flowing (Ch. VIII)." },
+      { q: "For an information/GIS professional, the book's practical philosophy includes all of these EXCEPT —",
+        opts: ["Keep data flowing and standards living", "Automate the routine while elevating human judgment", "Hoard data and freeze standards to maximize control", "Retain meaningful control of fast automated systems"],
+        a: 2,
+        why: "Hoarding data and freezing standards is exactly the rigidity pattern Wiener warns against (Ch. V, VIII, XII). The genuine lessons are flow, living standards, humane automation, and retained control." },
+      { q: "Where does Wiener — and this course — say you should end any teaching of the book?",
+        opts: ["On the mathematics of entropy", "On the history of the lathe", "On the moral and political choice between using human beings as machines and using them as human beings", "On the definition of cybernetics"],
+        a: 2,
+        why: "The book is named for its ending. Every concept ultimately serves the closing choice between the rigidity pattern and the learning pattern — between degrading people and using them humanly. That is the note to end on." }
+    ],
+    teach: "Final teach-back: in five minutes, summarize the entire book to someone who has never heard of it, get them to understand the title, and leave them with one question they'll keep thinking about. If you can do that, you have mastered The Human Use of Human Beings."
+  }
+];
+
+/* ============================================================
+   THE HUMAN USE OF HUMAN BEINGS — interactive course engine
+   Combines all 14 modules; renders home + module views,
+   interactive quizzes with explained answers, progress tracking.
+   Class names match the stylesheet in the document head.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var MODULES = COURSE.modules
+    .concat(typeof MODULES_2 !== "undefined" ? MODULES_2 : [])
+    .concat(typeof MODULES_3 !== "undefined" ? MODULES_3 : []);
+  var TOTAL = MODULES.length;
+
+  /* ---- Progress (persists on the user's own machine; safe fallback) ---- */
+  var STORE_KEY = "thb_course_progress_v1";
+  var done = {};
+  function loadProgress() {
+    try { var raw = window.localStorage.getItem(STORE_KEY); if (raw) done = JSON.parse(raw) || {}; }
+    catch (e) { done = {}; }
+  }
+  function saveProgress() {
+    try { window.localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch (e) {}
+  }
+
+  /* ---- helpers ---- */
+  function el(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function moduleById(id) { for (var i = 0; i < MODULES.length; i++) if (MODULES[i].id === id) return MODULES[i]; return null; }
+  function indexOfId(id) { for (var i = 0; i < MODULES.length; i++) if (MODULES[i].id === id) return i; return -1; }
+
+  function updateProgress() {
+    var n = 0; for (var i = 0; i < MODULES.length; i++) if (done[MODULES[i].id]) n++;
+    var pct = TOTAL ? Math.round((n / TOTAL) * 100) : 0;
+    el("progFill").style.width = pct + "%";
+    el("progPct").textContent = pct + "%";
+  }
+
+  /* ---- sidebar nav ---- */
+  function buildNav() {
+    var nav = el("nav");
+    var html = '<button class="nav-item" data-route="home">' +
+      '<span class="nav-num">—</span><span class="nav-title">Home &amp; overview</span></button>';
+    html += '<div class="nav-section">The twelve chapters + capstone</div>';
+    for (var i = 0; i < MODULES.length; i++) {
+      var m = MODULES[i];
+      html += '<button class="nav-item" data-route="' + m.id + '">' +
+        '<span class="nav-num">' + esc(m.num) + '</span>' +
+        '<span class="nav-title">' + esc(m.title) + '</span>' +
+        '<span class="nav-check" data-check="' + m.id + '"></span></button>';
+    }
+    nav.innerHTML = html;
+    nav.addEventListener("click", function (e) {
+      var b = e.target.closest(".nav-item");
+      if (!b) return;
+      location.hash = "#/" + b.getAttribute("data-route");
+      closeDrawer();
+    });
+    refreshNavChecks();
+  }
+  function refreshNavChecks() {
+    document.querySelectorAll("#nav .nav-check").forEach(function (c) {
+      c.classList.toggle("done", !!done[c.getAttribute("data-check")]);
+    });
+  }
+  function setActiveNav(route) {
+    document.querySelectorAll("#nav .nav-item").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-route") === route);
+    });
+  }
+
+  /* ---- feedback-loop signature SVG (Wiener's central diagram) ---- */
+  function loopSVG() {
+    function box(x, y, label) {
+      return '<rect x="' + x + '" y="' + y + '" width="104" height="42" rx="6" fill="none" stroke="#e8a13a" stroke-width="1.4" opacity="0.9"/>' +
+        '<text x="' + (x + 52) + '" y="' + (y + 26) + '" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#f4efe2" letter-spacing="1">' + label + '</text>';
+    }
+    return '<svg viewBox="0 0 440 230" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      '<defs><marker id="aw" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">' +
+      '<path d="M0,0 L6,3 L0,6 Z" fill="#3ec98a"/></marker></defs>' +
+      box(28, 26, "SENSE") + box(268, 26, "DECIDE") + box(268, 150, "ACT") + box(28, 150, "WORLD") +
+      '<path d="M134 47 L268 47" fill="none" stroke="#3ec98a" stroke-width="1.4" marker-end="url(#aw)"/>' +
+      '<path d="M320 70 L320 150" fill="none" stroke="#3ec98a" stroke-width="1.4" marker-end="url(#aw)"/>' +
+      '<path d="M268 171 L134 171" fill="none" stroke="#3ec98a" stroke-width="1.4" marker-end="url(#aw)"/>' +
+      '<path d="M80 150 L80 70" fill="none" stroke="#3ec98a" stroke-width="1.4" marker-end="url(#aw)"/>' +
+      '<text x="180" y="40" font-family="JetBrains Mono,monospace" font-size="10" fill="#e8a13a">message</text>' +
+      '<text x="150" y="189" font-family="JetBrains Mono,monospace" font-size="10" fill="#e8a13a">feedback</text>' +
+      '</svg>';
+  }
+
+  /* ---- HOME ---- */
+  function renderHome() {
+    setActiveNav("home");
+    el("crumb").innerHTML = "Home";
+    el("crumbRight").textContent = TOTAL + " modules";
+
+    var totalMin = 0; for (var i = 0; i < MODULES.length; i++) totalMin += (MODULES[i].minutes || 0);
+    var hrs = Math.round(totalMin / 60);
+
+    var hooks = [
+      { n: "Idea 01", t: "Everything steers itself", b: "Sense, communicate, decide, act — then sense the result and correct. Living things and machines both run on this feedback loop, the single most important idea in the book." },
+      { n: "Idea 02", t: "Information fights entropy", b: "The universe drifts toward disorder; information and communication are how organisms and societies hold a pocket of order against that tide. Messages are survival, not decoration." },
+      { n: "Idea 03", t: "Use humans as humans", b: "The peril of the machine age is not robot malice but treating people as cheap machines. Wiener's ethics: value people for judgment, learning, and flexibility — the things rigidity destroys." }
+    ];
+    var hooksHtml = "";
+    for (var h = 0; h < hooks.length; h++) {
+      hooksHtml += '<div class="hook"><div class="h-num">' + esc(hooks[h].n) + '</div>' +
+        '<h3>' + esc(hooks[h].t) + '</h3><p>' + esc(hooks[h].b) + '</p></div>';
+    }
+
+    var cards = "";
+    for (var j = 0; j < MODULES.length; j++) {
+      var m = MODULES[j];
+      cards += '<button class="mod-card' + (done[m.id] ? " done" : "") + '" data-go="' + m.id + '">' +
+        '<div class="mc-top"><span class="mc-num">' + esc(m.num) + '</span>' +
+        '<span class="mc-min">' + esc(m.minutes) + ' min</span></div>' +
+        '<h3>' + esc(m.title) + '</h3>' +
+        '<div class="mc-ch">' + esc(m.chapter) + '</div>' +
+        '<div class="mc-done">✓ done</div></button>';
+    }
+
+    el("view").innerHTML =
+      '<section class="hero">' +
+        '<div class="loop-bg">' + loopSVG() + '</div>' +
+        '<div class="hero-inner">' +
+          '<div class="eyebrow">A complete, self-paced course</div>' +
+          '<h1>The Human Use<br>of Human Beings<span class="light">Cybernetics and society, after Norbert Wiener (1950)</span></h1>' +
+          '<p class="lede">Wiener wrote the founding popular book of cybernetics in 1950 — before software, the internet, or artificial intelligence had names. This course walks through all twelve chapters of the first edition in plain language, with key ideas, real-world and GIS examples, hands-on exercises, and quizzes with explained answers, so you can master the material and teach it to others.</p>' +
+          '<div class="byline">' + TOTAL + ' modules · ~' + hrs + ' hours · quizzes &amp; exercises in every module · grounded in the 1950 text</div>' +
+          '<div class="hero-cta">' +
+            '<button class="btn btn-primary" data-go="m0">Begin with Orientation →</button>' +
+            '<button class="btn btn-ghost" data-go="m1">Jump to Chapter I</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="home-body">' +
+        '<div class="section-eyebrow">Three ideas the whole book turns on</div>' +
+        '<div class="three-hooks">' + hooksHtml + '</div>' +
+        '<div class="section-eyebrow" style="margin-top:54px">Course modules</div>' +
+        '<h2>Work them in order, or jump to any chapter</h2>' +
+        '<p>Each module gives you an overview and summary, the key ideas to retain, two worked examples (the second is always a GIS / asset-management case), a hands-on exercise, and a quiz whose answers are all explained. Finish each one with a teach-back prompt — your rehearsal for explaining the idea to someone else.</p>' +
+        '<div class="module-grid">' + cards + '</div>' +
+        '<p style="margin-top:48px;font-family:var(--mono);font-size:12px;color:var(--txt-soft);max-width:680px">' +
+          esc(COURSE.source) + '. All explanatory text in this course is original educational material written for teaching; no passages from the book are reproduced.</p>' +
+      '</div>';
+
+    el("view").querySelectorAll("[data-go]").forEach(function (b) {
+      b.addEventListener("click", function () { location.hash = "#/" + b.getAttribute("data-go"); });
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- MODULE ---- */
+  function renderModule(id) {
+    var m = moduleById(id);
+    if (!m) { location.hash = "#/home"; return; }
+    setActiveNav(id);
+    el("crumb").innerHTML = '<b>Module ' + esc(m.num) + '</b>';
+    el("crumbRight").textContent = m.chapter;
+    var idx = indexOfId(id);
+
+    var ov = ""; for (var i = 0; i < m.overview.length; i++) ov += "<p>" + esc(m.overview[i]) + "</p>";
+
+    var ki = "";
+    for (var k = 0; k < m.keyIdeas.length; k++) {
+      ki += '<div class="ki"><div class="ki-term"><span class="dot"></span>' + esc(m.keyIdeas[k].term) + '</div>' +
+        '<div class="ki-def">' + esc(m.keyIdeas[k].def) + '</div></div>';
+    }
+
+    var ex = "";
+    for (var e = 0; e < m.examples.length; e++) {
+      var isGis = /GIS spotlight/i.test(m.examples[e].title);
+      var label = isGis ? "GIS / asset-management spotlight" : "Real-world example";
+      var title = m.examples[e].title.replace(/^GIS spotlight:\s*/i, "");
+      ex += '<div class="ex' + (isGis ? " gis" : "") + '">' +
+        '<div class="ex-tag">' + esc(label) + '</div>' +
+        '<h4>' + esc(title) + '</h4><p>' + esc(m.examples[e].body) + '</p></div>';
+    }
+
+    var steps = ""; for (var s = 0; s < m.exercise.steps.length; s++) steps += "<li>" + esc(m.exercise.steps[s]) + "</li>";
+
+    var quiz = "";
+    for (var q = 0; q < m.quiz.length; q++) {
+      var item = m.quiz[q], opts = "";
+      for (var o = 0; o < item.opts.length; o++) {
+        opts += '<button class="opt" data-q="' + q + '" data-o="' + o + '">' +
+          '<span class="opt-key">' + String.fromCharCode(65 + o) + '</span>' +
+          '<span>' + esc(item.opts[o]) + '</span></button>';
+      }
+      quiz += '<div class="q" data-qi="' + q + '">' +
+        '<div class="q-head"><span class="q-n">Q' + (q + 1) + '</span><span class="q-text">' + esc(item.q) + '</span></div>' +
+        '<div class="opts">' + opts + '</div>' +
+        '<div class="explain" data-explain="' + q + '"><div class="e-label">Why this answer</div><p>' + esc(item.why) + '</p></div>' +
+        '</div>';
+    }
+
+    var prev = idx > 0 ? MODULES[idx - 1] : null;
+    var next = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+    var footer = '<div class="mod-footer">';
+    footer += prev
+      ? '<button class="fnav" data-go="' + prev.id + '"><div class="fn-dir">← Previous</div><div class="fn-title">' + esc(prev.title) + '</div></button>'
+      : '<span class="fnav disabled"><div class="fn-dir">Start of course</div><div class="fn-title">Orientation</div></span>';
+    footer += next
+      ? '<button class="fnav next" data-go="' + next.id + '"><div class="fn-dir">Next →</div><div class="fn-title">' + esc(next.title) + '</div></button>'
+      : '<button class="fnav next" data-go="home"><div class="fn-dir">Finish →</div><div class="fn-title">Back to overview</div></button>';
+    footer += '</div>';
+
+    el("view").innerHTML =
+      '<div class="content fade">' +
+        '<div class="mod-head">' +
+          '<div class="mh-eyebrow"><span class="chip">MODULE ' + esc(m.num) + '</span><span>' + esc(m.chapter) + '</span><span>' + esc(m.minutes) + ' min</span></div>' +
+          '<h1>' + esc(m.title) + '</h1>' +
+        '</div>' +
+        '<div class="mod-meta">Overview, key ideas, worked examples, a hands-on exercise, and an explained quiz. Mark the module complete when you can pass the quiz and answer the teach-back prompt.</div>' +
+
+        '<section class="block"><div class="block-label">Overview &amp; summary</div><div class="prose">' + ov + '</div></section>' +
+        '<section class="block"><div class="block-label">Key ideas to retain</div><div class="ki-list">' + ki + '</div></section>' +
+        '<section class="block"><div class="block-label">Real-world examples</div>' + ex + '</section>' +
+
+        '<section class="block"><div class="block-label">Hands-on exercise</div>' +
+          '<div class="exercise"><h4>' + esc(m.exercise.title) + '</h4>' +
+          '<div class="ex-sub">Work through each step</div>' +
+          '<ol>' + steps + '</ol></div></section>' +
+
+        '<section class="block"><div class="block-label">Check your understanding</div>' +
+          '<div class="quiz-intro"><span style="font-size:15px;color:#3a4250">Tap an answer to lock it in and reveal the explanation.</span>' +
+          '<span class="quiz-score" id="quizScore">Answered <b>0</b> / ' + m.quiz.length + '</span></div>' +
+          quiz +
+          '<div class="quiz-result" id="quizResult"><div class="big" id="qrBig"></div><div class="lbl">your score</div><div class="msg" id="qrMsg"></div></div>' +
+        '</section>' +
+
+        '<section class="block"><div class="block-label">Teach it back</div>' +
+          '<div class="teach"><svg class="t-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M21 7.5V13"/><path d="M6 9.5V14c0 1.5 3 3 6 3s6-1.5 6-3V9.5"/></svg>' +
+          '<div class="t-body"><div class="t-label">Teach-back prompt</div><p>' + esc(m.teach) + '</p></div></div></section>' +
+
+        '<button class="mark-done' + (done[id] ? " done" : "") + '" id="markDone">' +
+          (done[id] ? "✓ Completed — tap to unmark" : "Mark this module complete") + '</button>' +
+
+        footer +
+      '</div>';
+
+    wireQuiz(m);
+    wireMarkDone(id);
+    el("view").querySelectorAll(".fnav[data-go]").forEach(function (b) {
+      b.addEventListener("click", function () { location.hash = "#/" + b.getAttribute("data-go"); });
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- quiz interaction ---- */
+  function wireQuiz(m) {
+    var answered = {};
+    var view = el("view");
+    view.querySelectorAll(".opt").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var qi = +btn.getAttribute("data-q"), oi = +btn.getAttribute("data-o");
+        if (answered.hasOwnProperty(qi)) return;
+        answered[qi] = oi;
+        var correct = m.quiz[qi].a;
+        var qBlock = view.querySelector('.q[data-qi="' + qi + '"]');
+        qBlock.querySelectorAll(".opt").forEach(function (b) {
+          var bo = +b.getAttribute("data-o");
+          b.classList.add("locked");
+          if (bo === correct) b.classList.add("correct");
+          if (bo === oi && oi !== correct) b.classList.add("wrong");
+        });
+        var exp = view.querySelector('.explain[data-explain="' + qi + '"]');
+        if (exp) exp.classList.add("show");
+        var count = Object.keys(answered).length;
+        var sc = el("quizScore"); if (sc) sc.innerHTML = "Answered <b>" + count + "</b> / " + m.quiz.length;
+        if (count === m.quiz.length) showResult();
+      });
+    });
+    function showResult() {
+      var right = 0;
+      for (var qi in answered) if (answered[qi] === m.quiz[qi].a) right++;
+      var pct = Math.round((right / m.quiz.length) * 100);
+      var msg = pct === 100 ? "Perfect — you have this cold. Move on with confidence." :
+                pct >= 80 ? "Strong. Re-read the one you missed, then continue." :
+                pct >= 60 ? "A solid start. Revisit the key ideas above before the next module." :
+                "Worth another pass: re-read the overview and key ideas, then try again.";
+      el("qrBig").textContent = right + " / " + m.quiz.length;
+      el("qrMsg").textContent = msg;
+      var box = el("quizResult"); box.classList.add("show");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  /* ---- mark done ---- */
+  function wireMarkDone(id) {
+    var btn = el("markDone"); if (!btn) return;
+    btn.addEventListener("click", function () {
+      done[id] = !done[id]; saveProgress();
+      btn.textContent = done[id] ? "✓ Completed — tap to unmark" : "Mark this module complete";
+      btn.classList.toggle("done", !!done[id]);
+      updateProgress(); refreshNavChecks();
+    });
+  }
+
+  /* ---- mobile drawer ---- */
+  function openDrawer() { el("sidebar").classList.add("open"); el("scrim").classList.add("show"); }
+  function closeDrawer() { el("sidebar").classList.remove("open"); el("scrim").classList.remove("show"); }
+
+  /* ---- router ---- */
+  function route() {
+    var hash = location.hash.replace(/^#\/?/, "") || "home";
+    if (hash === "home") renderHome();
+    else if (moduleById(hash)) renderModule(hash);
+    else renderHome();
+    updateProgress(); refreshNavChecks();
+  }
+
+  /* ---- init ---- */
+  function init() {
+    loadProgress(); buildNav(); updateProgress();
+    el("menuBtn").addEventListener("click", openDrawer);
+    el("scrim").addEventListener("click", closeDrawer);
+    el("resetBtn").addEventListener("click", function () {
+      if (confirm("Reset all course progress?")) { done = {}; saveProgress(); route(); }
+    });
+    window.addEventListener("hashchange", route);
+    route();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body></html>
